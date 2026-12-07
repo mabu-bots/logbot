@@ -4,8 +4,8 @@
   },
   "description": "Discord ログ専用ボット。ログ種別ごとに通知先チャンネルを個別に設定できます。単体構成で、p1228とは接続しません。",
   "devDependencies": {
-    "@types/node": "26.6.6",
-    "prettier": "3.10.1",
+    "@types/node": "26.6.11",
+    "prettier": "3.10.2",
     "tsx": "4.23.15",
     "typescript": "7.0.2"
   },
