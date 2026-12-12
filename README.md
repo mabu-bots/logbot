@@ -4,7 +4,7 @@ Discord ログ専用ボット。ログ種別ごとに通知先チャンネルを
 
 | 項目 | 内容 |
 | --- | --- |
-| バージョン | 1.0.0 |
+| バージョン | 2.0.0 |
 | 実装 | TypeScript（Node.js 24+, discord.js 14, `node:sqlite`） |
 | データ | SQLite `logbot.db`（WAL） |
 

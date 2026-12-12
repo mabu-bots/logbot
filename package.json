@@ -1,6 +1,6 @@
 {
   "name": "logbot",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Discord log bot: per-type log channel routing, voice session timing, privacy-conscious message logging.",
   "license": "MIT",
   "private": true,
