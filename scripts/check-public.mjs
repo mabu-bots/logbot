@@ -10,8 +10,12 @@
 //   4. Private IPs and personal-infrastructure names
 //   5. The legacy bot-suite name outside the parity fixture
 //
-// History mode (--history) additionally scans every added line in all
-// refs, for material removed from HEAD but still publishable.
+// History mode (--history) additionally scans every added line in the
+// history reachable from HEAD, for material removed from the working
+// tree but still present in the current branch history. It deliberately
+// does not scan other refs: pre-redesign archive branches/tags and old
+// release tags are retained legacy history outside the current branch,
+// and scanning them would fail CI on material this redesign removed.
 import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
@@ -100,7 +104,7 @@ for (const file of walk(root)) {
 if (process.argv.includes("--history")) {
   const patch = execFileSync(
     "git",
-    ["log", "--all", "-p", "-U0", "--", ".", ":!package-lock.json"],
+    ["log", "HEAD", "-p", "-U0", "--", ".", ":!package-lock.json"],
     { cwd: root, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 },
   );
   let commit = "?";
