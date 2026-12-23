@@ -2,9 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { ReadyWatchdog } from "../src/domain/watchdog.js";
 
-// ===============================
 // 🧪 テスト: READY ウォッチドッグ
-// ===============================
 
 test("ReadyWatchdog: 起動直後は期限切れでない", () => {
   const watchdog = new ReadyWatchdog(0);

@@ -1,10 +1,9 @@
 import type { LogType } from "./logTypes.js";
 
-// ------------------------------------------------------------
-// Privacy policy for log recording, configured through environment
+// ⚙️ Privacy policy for log recording, configured through environment
 // variables with safe defaults:
 //
-// - Message bodies are NOT recorded unless `includeMessageContent`
+// 💡 - Message bodies are NOT recorded unless `includeMessageContent`
 // is explicitly enabled (LOG_MESSAGE_CONTENT=true). Without it,
 // message edit/delete logs carry metadata only (user, channel,
 // message ID), and the privileged Message Content intent is not
@@ -19,7 +18,6 @@ import type { LogType } from "./logTypes.js";
 // sent log messages are kept: the bot records the messages it sends
 // and deletes them after the retention period. 0 means "keep
 // forever" and must be set explicitly.
-// ------------------------------------------------------------
 export interface PrivacyPolicy {
   includeMessageContent: boolean;
   enabledLogTypes: ReadonlySet<LogType> | null;

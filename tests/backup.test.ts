@@ -18,9 +18,7 @@ import {
 } from "../src/platform/backup.js";
 import { LogConfigStore } from "../src/platform/store.js";
 
-// ==========================================
 // 🧪 テスト: DB バックアップと整合性チェック
-// ==========================================
 
 function makeDir(): string {
   return mkdtempSync(join(tmpdir(), "logbot-backup-test-"));
@@ -71,9 +69,7 @@ test("backupDatabaseFile: null without a database, copy with one", (t) => {
   assert.equal(saved, join(backupDir, "20260101T000000Z", "logbot.db"));
   assert.equal(existsSync(saved as string), true);
 
-  // --------------------------------------------------
-  // コピーは保存済み設定を持つ読み取り可能な DB である
-  // --------------------------------------------------
+  // ⚙️ コピーは保存済み設定を持つ読み取り可能な DB である
   const copyDir = makeDir();
   t.after(() => rmSync(copyDir, { recursive: true, force: true }));
   copyFileSync(saved as string, join(copyDir, "logbot.db"));

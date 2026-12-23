@@ -10,9 +10,7 @@ import { LogSender } from "../src/discord/sendLog.js";
 import { createLogger } from "../src/platform/logger.js";
 import { LogConfigStore } from "../src/platform/store.js";
 
-// =======================================
 // 🧪 テスト: イベントハンドラのガード条件
-// =======================================
 
 type Handler = (...args: never[]) => Promise<void>;
 
@@ -58,10 +56,8 @@ function setup(t: { after: (fn: () => void) => void }) {
       fetch: async () => ({ name: "テストサーバー" }),
     },
   };
-  // ------------------------------------------------------------
-  // Message bodies are opt-in under the privacy policy; these ported
+  // 📌 Message bodies are opt-in under the privacy policy; these ported
   // tests exercise the content-recording behavior explicitly.
-  // ------------------------------------------------------------
   const policy = { ...DEFAULT_PRIVACY_POLICY, includeMessageContent: true };
   const sender = new LogSender(
     fakeClient as unknown as Client,
@@ -138,9 +134,7 @@ test("guildMemberUpdate with a partial old member does not invent added roles (r
   );
   assert.equal(sent.length, 0, "partial old member must be skipped");
 
-  // ------------------------------------------------------------
-  // キャッシュ済みの旧メンバーで実際にロールが追加された場合は記録する
-  // ------------------------------------------------------------
+  // 👤 キャッシュ済みの旧メンバーで実際にロールが追加された場合は記録する
   await handler(
     { partial: false, roles: { cache: new Map() }, nickname: null } as never,
     newMember as never,

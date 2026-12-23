@@ -1,4 +1,3 @@
-// ============================================================
 // 📋 コマンド実行ログ（1行形式）
 //
 // 📝 標準出力へ出すコマンド実行記録の形式：
@@ -7,11 +6,8 @@
 // [error="<エラーメッセージの1行目>"]
 // 📝 コマンド名・ID・成否だけを記録し、ユーザーの入力文は記録しない。
 // サーバーへ投稿するログとは別物で、Bot のコマンド実行記録として使う。
-// ============================================================
 
-// ==================
-// 1. 記録の型
-// ==================
+// 🧩 1. 記録の型
 export interface ExecLogEntry {
   cmd: string;
   route: "slash" | "context" | "prefix";
@@ -22,20 +18,14 @@ export interface ExecLogEntry {
   error?: unknown;
 }
 
-// ==================
-// 2. 整形と出力
-// ==================
+// 📌 2. 整形と出力
 
-// -------------------------------
 // ➖ 空の ID はハイフンで表示する
-// -------------------------------
 function idOrDash(value: string | null | undefined): string {
   return value ? value : "-";
 }
 
-// ----------------------------------
 // 📋 実行ログを1行の文字列に整形する
-// ----------------------------------
 export function formatExecLog(entry: ExecLogEntry, now = new Date()): string {
   let line =
     `[exec] ${now.toISOString()} cmd=${entry.cmd} route=${entry.route}` +
@@ -45,18 +35,14 @@ export function formatExecLog(entry: ExecLogEntry, now = new Date()): string {
     const message = entry.error instanceof Error ? entry.error.message : String(entry.error ?? "");
     const summary = (message.split("\n")[0] ?? "")
       .replace(/"/g, "'")
-      // ---------------------------
-      // エラー要約は先頭120文字まで
-      // ---------------------------
+      // ⚠️ エラー要約は先頭120文字まで
       .slice(0, 120);
     line += ` error="${summary}"`;
   }
   return line;
 }
 
-// ---------------------------
 // 📋 実行ログを標準出力へ出す
-// ---------------------------
 export function logExec(entry: ExecLogEntry): void {
   console.log(formatExecLog(entry));
 }

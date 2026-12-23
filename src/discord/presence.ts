@@ -2,11 +2,9 @@ import { ActivityType, type Client } from "discord.js";
 import { nextPresenceSend, presenceCycleText } from "../domain/presence.js";
 import type { Logger } from "../platform/logger.js";
 
-// ------------------------------------------------------------
-// Presence cycle driver. The uptime origin is fixed at the first
+// 📌 Presence cycle driver. The uptime origin is fixed at the first
 // start; re-applying (e.g. from /watching) refreshes the current
 // value without resetting the origin or starting a second timer.
-// ------------------------------------------------------------
 export class PresenceCycle {
   private startedAtMs: number | null = null;
   private timer: ReturnType<typeof setTimeout> | null = null;
@@ -32,9 +30,7 @@ export class PresenceCycle {
       this.timer = setTimeout(
         () => {
           this.timer = null;
-          // --------------------------------------------
-          // Value for the boundary, sent slightly early.
-          // --------------------------------------------
+          // 📌 Value for the boundary, sent slightly early.
           this.apply(new Date(boundary));
           tick();
         },

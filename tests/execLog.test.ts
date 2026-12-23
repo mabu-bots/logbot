@@ -2,9 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { formatExecLog } from "../src/platform/execLog.js";
 
-// =================================
 // 🧪 テスト: コマンド実行ログの整形
-// =================================
 
 const NOW = new Date("2026-11-23T00:00:00.000Z");
 

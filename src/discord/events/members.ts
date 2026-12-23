@@ -3,13 +3,9 @@ import type { LogSender } from "../sendLog.js";
 import { diffRoles, mentionRoles, userLabel } from "./helpers.js";
 
 export function registerMemberEvents(client: Client, sender: LogSender): void {
-  // ------------------
-  // 2.2 メンバー
-  // ------------------
+  // 👤 2.2 メンバー
 
-  // -------------------
   // 👋 メンバー参加ログ
-  // -------------------
   client.on("guildMemberAdd", async (member) => {
     if (member.user.bot) return;
     await sender.send(
@@ -28,15 +24,11 @@ export function registerMemberEvents(client: Client, sender: LogSender): void {
     );
   });
 
-  // -------------------
   // 🚪 メンバー退出ログ
-  // -------------------
   client.on("guildMemberRemove", async (member) => {
-    // ------------------------------------------------------------
     // ⚠️ キャッシュに無いまま退出したメンバーは partial になりうる。
     // ユーザー情報が部分的なため、ハンドラ内で例外を起こさないよう
     // 全てのアクセスをガードする。
-    // ------------------------------------------------------------
     if (member.user?.bot) return;
     await sender.send(
       member.guild.id,
@@ -49,17 +41,13 @@ export function registerMemberEvents(client: Client, sender: LogSender): void {
     );
   });
 
-  // -------------------------------
   // 🎭 ロール・ニックネーム変更ログ
-  // -------------------------------
   client.on("guildMemberUpdate", async (oldMember, newMember) => {
     if (newMember.user.bot) return;
-    // ------------------------------------------------------------
     // ⚠️ キャッシュに無い旧メンバーは partial でロールキャッシュが空。
     // そのまま差分を取ると現在のロール全てが「追加」と誤判定される。
     // 本当の変更前は分からない（取得しても現在の状態が返るだけ）ため、
     // partial の更新は除外する。
-    // ------------------------------------------------------------
     if (oldMember.partial) return;
     const { added, removed } = diffRoles(
       [...oldMember.roles.cache.keys()],
@@ -67,10 +55,8 @@ export function registerMemberEvents(client: Client, sender: LogSender): void {
     );
     const nickChanged = oldMember.nickname !== newMember.nickname;
     if (!added.length && !removed.length && !nickChanged) return;
-    // ------------------------------------------------------------
     // 📝 実際に変わったロール項目だけ表示する。ニックネームのみの変更で
     // 「なし」が2つ並ぶノイズを出さないため。
-    // ------------------------------------------------------------
     const fields = [{ name: "ユーザー", value: userLabel(newMember.user), inline: true }];
     if (added.length)
       fields.push({

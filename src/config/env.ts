@@ -1,9 +1,7 @@
-// ------------------------------------------------------------
-// Environment parsing and validation. Old variable names keep working
+// 📌 Environment parsing and validation. Old variable names keep working
 // (DISCORD_TOKEN, DISCORD_APPLICATION_ID, DATA_DIR, LOG_LEVEL,
 // WATCHING_TEXT, DB_BACKUP_ON_START, DB_BACKUP_RETENTION,
 // DISCORD_GUILD_ID(S)); privacy controls are new with safe defaults.
-// ------------------------------------------------------------
 
 import { resolve } from "node:path";
 import { isLogType, type LogType } from "./logTypes.js";
@@ -19,14 +17,10 @@ export interface LogbotConfig {
   backupOnStart: boolean;
   backupRetention: number;
   logLevel: LogLevel;
-  // --------------------------------------------------------
-  // Privileged Server Members intent (join/leave/role logs).
-  // --------------------------------------------------------
+  // 📌 Privileged Server Members intent (join/leave/role logs).
   enableGuildMembersIntent: boolean;
   privacy: PrivacyPolicy;
-  // --------------------------------------
-  // Guild IDs for the clear-commands tool.
-  // --------------------------------------
+  // 🎨 Guild IDs for the clear-commands tool.
   guildIds: string[];
   warnings: string[];
 }

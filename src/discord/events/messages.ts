@@ -7,39 +7,29 @@ import {
 import type { LogSender } from "../sendLog.js";
 import { userLabel } from "./helpers.js";
 
-// ------------------------------------------------------------
-// Message edit/delete logs. Privacy: bodies are recorded only when
+// 📌 Message edit/delete logs. Privacy: bodies are recorded only when
 // the policy explicitly enables message content; otherwise these
 // logs carry metadata only, and excluded channels/users are skipped
 // entirely.
-// ------------------------------------------------------------
 
 export function registerMessageEvents(
   client: Client,
   sender: LogSender,
   policy: PrivacyPolicy,
 ): void {
-  // ------------------
-  // 2.1 メッセージ
-  // ------------------
+  // 📨 2.1 メッセージ
 
-  // ---------------------
   // ✏️ メッセージ編集ログ
-  // ---------------------
   client.on("messageUpdate", async (oldMessage, newMessage) => {
     if (!newMessage.guildId) return;
-    // ------------------------------------------------------------
     // ⚠️ 旧メッセージがキャッシュに無いと discord.js は content が null の
     // partial を渡す。「編集前」は空ではなく不明。新しい内容と比べると、
     // 本文が変わっていないイベントでも誤った編集ログ（編集前：(内容なし)）が
     // 出てしまう。例：古いメッセージの埋め込み展開が解決しただけの場合。
     // 編集前の本文が分からない編集は意味のあるログにならないため除外する。
-    // ------------------------------------------------------------
     if (oldMessage.partial || oldMessage.content == null) return;
-    // ------------------------------------------------------------
     // 📝 新しい側も partial の場合がある（キャッシュに無いチャンネル）。
     // 旧側と違い、今の内容は取得できる。
-    // ------------------------------------------------------------
     let afterMessage = newMessage;
     if (newMessage.partial) {
       afterMessage = (await newMessage.fetch().catch(() => null)) ?? newMessage;
@@ -80,9 +70,7 @@ export function registerMessageEvents(
     ]);
   });
 
-  // ---------------------
   // 🗑️ メッセージ削除ログ
-  // ---------------------
   client.on("messageDelete", async (message) => {
     if (!message.guildId || message.author?.bot) return;
     if (
@@ -106,9 +94,7 @@ export function registerMessageEvents(
     ]);
   });
 
-  // -------------------------
   // 🗑️ メッセージ一括削除ログ
-  // -------------------------
   client.on("messageDeleteBulk", async (messages) => {
     const first = messages.first();
     if (!first?.guildId) return;
@@ -123,9 +109,7 @@ export function registerMessageEvents(
           name: "メッセージID",
           value: messages
             .map((m) => `\`${m.id}\``)
-            // ------------------------------
-            // メッセージ ID は先頭 10 件まで
-            // ------------------------------
+            // 📨 メッセージ ID は先頭 10 件まで
             .slice(0, 10)
             .join(", "),
         },

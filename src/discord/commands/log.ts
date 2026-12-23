@@ -14,13 +14,9 @@ import {
   replyEmbed,
 } from "./reply.js";
 
-// ==================
-// 4. /log
-// ==================
+// 📌 4. /log
 
-// --------------------
 // 📋 /log コマンド定義
-// --------------------
 export const logCommand = new SlashCommandBuilder()
   .setName("log")
   .setDescription("各種ログの通知先チャンネルを個別に設定します")
@@ -58,9 +54,7 @@ export const logCommand = new SlashCommandBuilder()
   )
   .addSubcommand((sub) => sub.setName("list").setDescription("全ログ種別の通知先を表示します"));
 
-// ----------------------
 // 📋 /log コマンドの処理
-// ----------------------
 export async function handleLogCommand(
   interaction: ChatInputCommandInteraction,
   store: LogConfigStore,
@@ -82,9 +76,7 @@ export async function handleLogCommand(
   const sub = interaction.options.getSubcommand();
   if (sub === "list") {
     const all = store.getAll(guildId);
-    // -------------------------------------------------------
     // ✅ 通知オン／オフに分けて表示する（一目で分かるように）
-    // -------------------------------------------------------
     const on = LOG_TYPES.filter((t) => all.get(t));
     const off = LOG_TYPES.filter((t) => !all.get(t));
     const sections: string[] = [];
@@ -123,18 +115,14 @@ export async function handleLogCommand(
     );
     return;
   }
-  // ----------------------------------
   // 📌 set：通知先チャンネルを設定する
-  // ----------------------------------
   const channel = interaction.options.getChannel("channel", true);
   store.set(guildId, event, channel.id);
-  // ------------------------------------------------------------
   // ⚠️ Bot 自身が選んだチャンネルへ投稿できない場合は警告する。
   // これが無いと、設定は成功に見えてもその種別のログは全て
   // 送信時に捨てられてしまう。キャッシュからのベストエフォートで、
   // Bot のメンバー情報やチャンネルの権限上書きがキャッシュに無ければ
   // 設定を妨げずにチェックを省略する。
-  // ------------------------------------------------------------
   let warning = "";
   const me = interaction.guild?.members.me;
   if (me && "permissionsFor" in channel && typeof channel.permissionsFor === "function") {

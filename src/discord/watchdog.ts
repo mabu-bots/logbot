@@ -2,12 +2,10 @@ import type { Client } from "discord.js";
 import { NOT_READY_LIMIT_MS, ReadyWatchdog, WATCHDOG_INTERVAL_MS } from "../domain/watchdog.js";
 import type { Logger } from "../platform/logger.js";
 
-// ------------------------------------------------------------
-// Attach the READY watchdog: if READY does not arrive (or is lost)
+// 📌 Attach the READY watchdog: if READY does not arrive (or is lost)
 // for the limit, log and exit so the process manager restarts the
 // bot. A destroyed discord.js client cannot log in again, so recovery
 // is deliberately delegated to process restart. Returns a stop fn.
-// ------------------------------------------------------------
 export function attachReadyWatchdog(
   client: Client,
   logger: Logger,

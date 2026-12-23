@@ -46,9 +46,7 @@ test("config: old env names keep working", () => {
   assert.equal(config.backupOnStart, false);
   assert.equal(config.backupRetention, 3);
   assert.deepEqual(config.guildIds, ["111", "222"]);
-  // ----------------------------------------------------------
-  // LOGBOT_DATA_DIR takes precedence over the legacy DATA_DIR.
-  // ----------------------------------------------------------
+  // 🤖 LOGBOT_DATA_DIR takes precedence over the legacy DATA_DIR.
   assert.equal(parseConfig({ DATA_DIR: "/old", LOGBOT_DATA_DIR: "/new" }).dataDir, "/new");
 });
 
@@ -112,9 +110,7 @@ test("privacy policy helpers", () => {
   assert.equal(isMessageLogExcluded(restricted, { channelId: "c2", userId: "u2" }), false);
 });
 
-// ----------------------------
-// Event-level privacy behavior
-// ----------------------------
+// 📌 Event-level privacy behavior
 
 type Handler = (...args: never[]) => Promise<void>;
 
@@ -276,23 +272,17 @@ test("sent logs are recorded for retention and swept after expiry", async (t) =>
     },
   } as unknown as Client;
 
-  // ------------------
-  // Not yet expired.
-  // ------------------
+  // 📌 Not yet expired.
   assert.equal(await sweepExpiredLogs(fakeClient, store, 30, createLogger("error")), 0);
   assert.equal(store.countSentLogMessages(), 1);
 
-  // ------------------------------------------------
-  // 31 days later: expired, deleted, record dropped.
-  // ------------------------------------------------
+  // 📌 31 days later: expired, deleted, record dropped.
   const later = Date.now() + 31 * 24 * 60 * 60 * 1000;
   assert.equal(await sweepExpiredLogs(fakeClient, store, 30, createLogger("error"), later), 1);
   assert.deepEqual(deleted, ["sent-1"]);
   assert.equal(store.countSentLogMessages(), 0);
 
-  // ---------------------------
-  // Retention 0 = keep forever.
-  // ---------------------------
+  // 📌 Retention 0 = keep forever.
   store.recordSentLogMessage({
     guildId: "g1",
     channelId: "logch",

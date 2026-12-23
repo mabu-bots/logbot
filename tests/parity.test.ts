@@ -10,10 +10,8 @@ import {
   LOG_TYPE_LABELS,
 } from "../src/domain/logTypes.js";
 
-// ------------------------------------------------------------
-// Fixture extracted from the production copy by compiling it and
+// 📌 Fixture extracted from the production copy by compiling it and
 // serializing its command builders and log-type catalogs.
-// ------------------------------------------------------------
 interface Fixture {
   commands: Array<Record<string, unknown>>;
   logTypes: string[];

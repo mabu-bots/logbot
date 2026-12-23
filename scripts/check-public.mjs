@@ -1,8 +1,7 @@
-// ------------------------------------------------------------
-// Public-readiness scan: fail if personal infrastructure data or
+// 📌 Public-readiness scan: fail if personal infrastructure data or
 // secrets leak into the repository.
 //
-// Checks (tracked text files only, node_modules/dist excluded):
+// 💡 Checks (tracked text files only, node_modules/dist excluded):
 // 1. Discord webhook URLs with a real-looking token part
 // 2. Discord/GitHub token shapes, private keys
 // 3. Snowflake-like IDs (17-20 digits) outside the allowlist.
@@ -11,13 +10,12 @@
 // 4. Private IPs and personal-infrastructure names
 // 5. The legacy bot-suite name outside the parity fixture
 //
-// History mode (--history) additionally scans every added line in the
+// 💡 History mode (--history) additionally scans every added line in the
 // history reachable from HEAD, for material removed from the working
 // tree but still present in the current branch history. It deliberately
 // does not scan other refs: pre-redesign archive branches/tags and old
 // release tags are retained legacy history outside the current branch,
 // and scanning them would fail CI on material this redesign removed.
-// ------------------------------------------------------------
 import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
@@ -34,15 +32,11 @@ const SNOWFLAKE_ALLOWED = [
   /^20{15}\d{2}$/,
 ];
 
-// ------------------------------------------------------------
-// Legacy name, assembled from fragments so this script itself does
+// 📌 Legacy name, assembled from fragments so this script itself does
 // not contain the literal it searches for.
-// ------------------------------------------------------------
 const LEGACY_NAME = new RegExp("p" + "1228", "i");
-// ------------------------------------------------------------
-// Personal-infrastructure names, assembled from fragments so this
+// 📌 Personal-infrastructure names, assembled from fragments so this
 // script does not contain the literals it searches for.
-// ------------------------------------------------------------
 const INFRA_NAME = new RegExp(["tail" + "scale", "cono" + "ha", "\\.ts\\.net\\b"].join("|"), "i");
 const LEGACY_NAME_ALLOWED = new Set(["tests/fixtures/commands.json", "scripts/check-public.mjs"]);
 

@@ -14,13 +14,9 @@ import {
   replyEmbed,
 } from "./reply.js";
 
-// ==================
-// 6. /vc
-// ==================
+// 📌 6. /vc
 
-// -------------------
 // 🎙️ /vc コマンド定義
-// -------------------
 export const vcCommand = new SlashCommandBuilder()
   .setName("vc")
   .setDescription("通話中のVCと経過時間を確認します")
@@ -35,10 +31,8 @@ export const vcCommand = new SlashCommandBuilder()
     sub
       .setName("set")
       .setDescription("参加時刻を手動で設定します（Bot起動前からの通話時間の補正用・管理者限定）")
-      // ------------------------------------------------------------
       // 📌 Discord の仕様：必須オプションは任意オプションより先に置くため、
       // `time`（必須）は `user` / `channel`（任意）より前に置く。
-      // ------------------------------------------------------------
       .addStringOption((opt) =>
         opt
           .setName("time")
@@ -56,9 +50,7 @@ export const vcCommand = new SlashCommandBuilder()
       ),
   );
 
-// ---------------------
 // 🎙️ /vc コマンドの処理
-// ---------------------
 export async function handleVcCommand(
   interaction: ChatInputCommandInteraction,
   tracker: VoiceSessionTracker,
@@ -76,9 +68,7 @@ export async function handleVcCommand(
   const now = Date.now();
   const sub = interaction.options.getSubcommand();
   if (sub === "set") {
-    // -------------------------------------------------------
     // 🛡️ 手動補正は通話時間を偽装できるためサーバー管理者限定
-    // -------------------------------------------------------
     if (!hasManageGuild(interaction)) {
       await replyEmbed(
         interaction,
@@ -110,10 +100,8 @@ export async function handleVcCommand(
       );
       return;
     }
-    // ------------------------------------------------------------
     // ⚠️ 両方の対象を先に検証する。不正なチャンネルがあると、
     // ユーザーへの補正だけが適用された半端な状態になってしまうため。
-    // ------------------------------------------------------------
     if (user && !tracker.get(guildId, user.id)) {
       await replyEmbed(
         interaction,
@@ -185,11 +173,9 @@ export async function handleVcCommand(
     await replyEmbed(interaction, "🎙️ 通話中のVC", lines.join("\n"));
     return;
   }
-  // ------------------------------------------------------------
   // 📋 list：VC チャンネルごとにまとめ、チャンネル自体の通話時間を先に表示する
   // 📝 他の返信と違い公開（ephemeral でない）で誰でも使えるため、
   // チャンネル全体で見て話せる。
-  // ------------------------------------------------------------
   const sessions = tracker.list(guildId);
   if (!sessions.length) {
     await replyEmbed(
@@ -216,17 +202,13 @@ export async function handleVcCommand(
     if (session.estimated) anyEstimated = true;
   }
   for (const [channelId, group] of byChannel) {
-    // ------------------------------------------------------------
     // 👑 セッションは参加順に並ぶため、グループの先頭が最も早く参加した人（このチャンネルで最長）
-    // ------------------------------------------------------------
     const channelSession = tracker.channelGet(guildId, channelId);
     if (channelSession?.estimated) anyEstimated = true;
     const channelElapsed = channelSession
       ? `　📞 通話 ${formatDuration(tracker.channelElapsed(channelSession, now))}${channelSession.estimated ? "（推定）" : ""}`
       : "";
-    // ------------------------------------------------------------
     // 🔗 チャンネルメンション（タップで VC へ移動できる）。単なる `#名前` ではない。
-    // ------------------------------------------------------------
     lines.push(`📞 <#${channelId}>　${group.length}人${channelElapsed}`);
     for (const session of group) {
       const elapsedMs = tracker.elapsed(session, now);

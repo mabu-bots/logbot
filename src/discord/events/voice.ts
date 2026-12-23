@@ -12,13 +12,9 @@ export function registerVoiceEvents(
   sender: LogSender,
   tracker?: VoiceSessionTracker,
 ): void {
-  // ------------------
-  // 2.4 ボイス
-  // ------------------
+  // 📌 2.4 ボイス
 
-  // ------------------
   // 🎙️ VC 状態変化ログ
-  // ------------------
   client.on("voiceStateUpdate", async (oldState, newState) => {
     const guildId = newState.guild.id;
     const member = newState.member ?? oldState.member;
@@ -26,11 +22,9 @@ export function registerVoiceEvents(
     const oldChannelId = oldState.channelId;
     const newChannelId = newState.channelId;
 
-    // ------------------------------------------------------------
     // 🎙️ VC 参加・退出・移動
     // 📝 通話時間は記録した参加時刻から測る（保存済みのため再起動でもリセットされない）。
     // 移動では元の参加時刻を維持する。
-    // ------------------------------------------------------------
     if (oldChannelId !== newChannelId) {
       const now = Date.now();
       if (!oldChannelId && newChannelId) {
@@ -124,10 +118,8 @@ export function registerVoiceEvents(
         await sender.send(guildId, "voice", fields, description);
         return;
       }
-      // ------------------------------------------------------------
       // 🎙️ 移動：元の参加時刻を維持し、これまでの経過時間を表示する
       // 📝 ここでは両チャンネルとも非 null（参加・退出は上で処理済み）。
-      // ------------------------------------------------------------
       const moved = tracker?.move(guildId, member.id, newChannelId!, now);
       const oldChannelLeft = tracker?.channelLeave(guildId, oldChannelId!, member.id, now);
       const newChannelCall = tracker?.channelJoin(guildId, newChannelId!, member.id, now);
@@ -146,11 +138,9 @@ export function registerVoiceEvents(
                 },
               ]
             : []),
-          // ------------------------------------------------------------
           // 📞 この移動で旧チャンネルが空になった場合、その通話はここで終了する。
           // 旧コードではこの結果を捨てていたため、旧チャンネルの合計通話時間が
           // どのログにも出なかった。
-          // ------------------------------------------------------------
           ...(oldChannelLeft?.ended
             ? [
                 {
@@ -177,10 +167,8 @@ export function registerVoiceEvents(
       return;
     }
 
-    // ------------------------------------------------
     // 🔇 ミュート・デフ・配信の状態変化
     // 📝 参加・退出とは別の `voice_state` 種別で送る。
-    // ------------------------------------------------
     const changes: string[] = [];
     if (oldState.mute !== newState.mute)
       changes.push(`サーバーミュート: ${newState.mute ? "ON" : "OFF"}`);

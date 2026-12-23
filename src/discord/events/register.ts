@@ -14,10 +14,8 @@ export function registerEvents(
   tracker: VoiceSessionTracker | undefined,
   policy: PrivacyPolicy,
 ): void {
-  // ---------------------------------------------------------
-  // Reconcile in-progress voice sessions when a guild becomes
+  // 🎨 Reconcile in-progress voice sessions when a guild becomes
   // available (startup / rejoin).
-  // ---------------------------------------------------------
   if (tracker) {
     client.on("guildCreate", (guild) => tracker.seedGuild(guild));
   }

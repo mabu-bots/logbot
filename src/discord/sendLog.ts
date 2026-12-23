@@ -45,14 +45,12 @@ function fieldName(name: string): string {
   return emoji ? `${emoji} ${name}` : name;
 }
 
-// ------------------------------------------------------------
-// Sends log embeds to the per-guild, per-type destination channel.
+// 🎨 Sends log embeds to the per-guild, per-type destination channel.
 // A type with no destination (or disabled by the privacy policy) is
 // dropped silently; a configured but unusable channel warns, so a
 // misconfiguration cannot silently swallow a whole log type. Sent
 // messages are recorded when retention enforcement is on
 // (retentionDays > 0) so they can be deleted when they expire.
-// ------------------------------------------------------------
 export class LogSender {
   constructor(
     private client: Client,
@@ -70,10 +68,8 @@ export class LogSender {
     if (!isLogTypeEnabled(this.policy, logType)) return;
     const channelId = this.store.get(guildId, logType);
     if (!channelId) return;
-    // ------------------------------------------------------------
-    // Cache first: channels.fetch/guilds.fetch are REST calls and log
+    // 🎨 Cache first: channels.fetch/guilds.fetch are REST calls and log
     // events are frequent (voice state changes especially).
-    // ------------------------------------------------------------
     const channel =
       this.client.channels.cache.get(channelId) ??
       (await this.client.channels.fetch(channelId).catch(() => null));

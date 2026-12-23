@@ -5,12 +5,10 @@ import type { LogConfigStore } from "../platform/store.js";
 const DAY_MS = 24 * 60 * 60 * 1000;
 export const RETENTION_SWEEP_INTERVAL_MS = 60 * 60 * 1000;
 
-// ------------------------------------------------------------
-// Delete sent log messages older than the retention period and drop
+// 📌 Delete sent log messages older than the retention period and drop
 // their records. Messages that are already gone (or whose channel no
 // longer exists) just lose their record. Returns how many records
 // were processed. A retention of 0 days means keep forever: no-op.
-// ------------------------------------------------------------
 export async function sweepExpiredLogs(
   client: Client,
   store: LogConfigStore,
@@ -43,9 +41,7 @@ export async function sweepExpiredLogs(
   return expired.length;
 }
 
-// -----------------------------------------------------------
-// Run the sweep now and then hourly. Returns a stop function.
-// -----------------------------------------------------------
+// 📌 Run the sweep now and then hourly. Returns a stop function.
 export function startRetentionSweeper(
   client: Client,
   store: LogConfigStore,

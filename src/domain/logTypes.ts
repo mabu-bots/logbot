@@ -2,12 +2,10 @@ import type { LogType } from "../config/logTypes.js";
 
 export { LOG_TYPES, isLogType, type LogType } from "../config/logTypes.js";
 
-// ------------------------------------------------------------
-// Each type has its own per-guild destination channel; there is no
+// 🎨 Each type has its own per-guild destination channel; there is no
 // shared default channel. `voice` covers join/leave/move only;
 // mute/deafen/stream changes are the separate `voice_state` type so
 // noisy state changes can be routed or disabled independently.
-// ------------------------------------------------------------
 
 export const LOG_TYPE_LABELS: Record<LogType, string> = {
   message_edit: "メッセージ編集",

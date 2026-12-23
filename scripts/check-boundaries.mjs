@@ -1,15 +1,13 @@
-// ------------------------------------------------------------
-// Import-boundary check for the layered architecture.
+// 📌 Import-boundary check for the layered architecture.
 //
-// Layers (a layer may import itself and the layers below it):
+// 💡 Layers (a layer may import itself and the layers below it):
 // discord  -> domain, platform, config
 // domain   -> platform, config
 // platform -> config
 // config   -> (nothing else in src/)
 //
-// src/index.ts is the composition root and may import any layer.
+// 💡 src/index.ts is the composition root and may import any layer.
 // Only src/discord/ may import discord.js. Tests are exempt.
-// ------------------------------------------------------------
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -35,9 +33,7 @@ function* walk(dir) {
 function layerOf(path) {
   const rel = relative(srcRoot, path);
   const [first] = rel.split(sep);
-  // --------------------
-  // src/index.ts -> null
-  // --------------------
+  // 📌 src/index.ts -> null
   return first in ALLOWED ? first : null;
 }
 
@@ -56,9 +52,7 @@ for (const file of walk(srcRoot)) {
       violations.push(`${relative(root, file)} imports the composition root (${match[1]})`);
       continue;
     }
-    // -------------------------------------
-    // composition root may import any layer
-    // -------------------------------------
+    // 📌 composition root may import any layer
     if (layer === null) continue;
     if (!ALLOWED[layer].includes(targetLayer)) {
       violations.push(`${relative(root, file)} (${layer}) -> ${targetLayer} (${match[1]})`);

@@ -4,20 +4,14 @@ import { DatabaseSync } from "node:sqlite";
 import type { Logger } from "./logger.js";
 import { createLogger } from "./logger.js";
 
-// ------------------------------------------------------------
-// Startup backup and integrity checks for logbot.db. The database
+// 🗄️ Startup backup and integrity checks for logbot.db. The database
 // format is unchanged from the previous implementation, so an
 // existing production database opens unconverted.
-// ------------------------------------------------------------
 
-// ==================
-// 1. 定数
-// ==================
+// 🧩 1. 定数
 export const DB_FILE_NAME = "logbot.db";
 
-// =====================================
-// 2. 起動時バックアップと整合性チェック
-// =====================================
+// 🚀 2. 起動時バックアップと整合性チェック
 
 export interface DatabaseIntegrityResult {
   exists: boolean;
@@ -25,10 +19,8 @@ export interface DatabaseIntegrityResult {
   result: string;
 }
 
-// ------------------------------------------------------------
 // 🕐 タイムスタンプ形式（例：20261123T010203Z）
 // 📝 バックアップのディレクトリ名が文字列ソートで時系列順に並ぶ
-// ------------------------------------------------------------
 export function backupTimestamp(date = new Date()): string {
   return date
     .toISOString()
@@ -36,9 +28,7 @@ export function backupTimestamp(date = new Date()): string {
     .replace(/\.\d{3}Z$/, "Z");
 }
 
-// ----------------------------------------------------
 // 🔍 DB ファイルの整合性チェック（読み取り専用で開く）
-// ----------------------------------------------------
 export function integrityCheckDatabaseFile(dbPath: string): DatabaseIntegrityResult {
   if (!existsSync(dbPath)) return { exists: false, ok: true, result: "new database" };
   let db: DatabaseSync | null = null;
@@ -59,11 +49,9 @@ export function integrityCheckDatabaseFile(dbPath: string): DatabaseIntegrityRes
   }
 }
 
-// ------------------------------------------------------------
 // 💾 書き込み用に開く前に DB を backups/<タイムスタンプ>/ へコピーする
 // 📝 WAL を先にチェックポイントしてコピーを自己完結させる。
 // チェックポイントに失敗した場合は -wal / -shm のサイドカーも一緒にコピーする。
-// ------------------------------------------------------------
 export function backupDatabaseFile(
   dbPath: string,
   backupDir: string,
@@ -104,9 +92,7 @@ export function backupDatabaseFile(
   return destination;
 }
 
-// ------------------------------------------------------------
 // 🧹 古いバックアップ世代を削除する（保持世代数を超えた分だけ）
-// ------------------------------------------------------------
 export function pruneDatabaseBackups(backupDir: string, retention: number): void {
   if (!existsSync(backupDir)) return;
   const dirs = readdirSync(backupDir, { withFileTypes: true })

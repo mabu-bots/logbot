@@ -42,15 +42,11 @@ export function createClient(deps: AppDeps): {
     GatewayIntentBits.GuildModeration,
   ];
   if (config.enableGuildMembersIntent) {
-    // -------------------------------------------------------
-    // Privileged intent, opt-in: member join/leave/role logs.
-    // -------------------------------------------------------
+    // 📌 Privileged intent, opt-in: member join/leave/role logs.
     intents.push(GatewayIntentBits.GuildMembers);
   }
   if (config.privacy.includeMessageContent) {
-    // ------------------------------------------------------
-    // Privileged intent, opt-in: message edit/delete bodies.
-    // ------------------------------------------------------
+    // 📌 Privileged intent, opt-in: message edit/delete bodies.
     intents.push(GatewayIntentBits.MessageContent);
   }
   const client = new Client({
@@ -70,17 +66,13 @@ export function createClient(deps: AppDeps): {
   client.once(Events.ClientReady, () => {
     logger.info(`Logged in as ${client.user?.tag}`);
     presence.start();
-    // ------------------------------------------------------------
-    // Reconcile voice sessions: people already in VC get estimated
+    // 🏗️ Reconcile voice sessions: people already in VC get estimated
     // timers from now; stale sessions from while the bot was down
     // are dropped.
-    // ------------------------------------------------------------
     tracker.seedAll(client);
     stopRetention = startRetentionSweeper(client, store, config.privacy.retentionDays, logger);
-    // ------------------------------------------------------------
-    // Commands are NOT synced here; `npm run sync:commands` owns
+    // 📌 Commands are NOT synced here; `npm run sync:commands` owns
     // registration so deleted commands cannot resurrect on restart.
-    // ------------------------------------------------------------
   });
 
   client.on("interactionCreate", async (interaction) => {
@@ -127,9 +119,7 @@ export function createClient(deps: AppDeps): {
           });
         }
       } catch {
-        // ---------------------------------------------------------
-        // Interaction token may have expired; nothing left to show.
-        // ---------------------------------------------------------
+        // 📌 Interaction token may have expired; nothing left to show.
       }
     }
   });

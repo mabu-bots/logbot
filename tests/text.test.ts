@@ -5,13 +5,9 @@ import { channelTypeLabel } from "../src/discord/events/helpers.js";
 import { truncate } from "../src/domain/text.js";
 import { formatDuration, parseManualTime } from "../src/domain/voiceSessions.js";
 
-// ===================================
 // 🧪 テスト: テキスト整形・時刻パース
-// ===================================
 
-// ------------------
-// truncate
-// ------------------
+// 📌 truncate
 
 test("truncate leaves short text unchanged", () => {
   assert.equal(truncate("hello", 1000), "hello");
@@ -35,9 +31,7 @@ test("truncate never splits a surrogate pair (regression: emoji became �)", ()
 });
 
 test("truncate never splits a ZWJ grapheme cluster", () => {
-  // -----------------------------
-  // 11 UTF-16 units, one grapheme
-  // -----------------------------
+  // 📌 11 UTF-16 units, one grapheme
   const family = "👨‍👩‍👧‍👦";
   const out = truncate(family.repeat(300), 100);
   assert.ok(out.endsWith("..."));
@@ -49,9 +43,7 @@ test("truncate with max <= 3 adds no suffix", () => {
   assert.equal(truncate("abcdef", 3), "abc");
 });
 
-// ------------------
-// formatDuration
-// ------------------
+// 📌 formatDuration
 
 test("formatDuration formats per README examples", () => {
   assert.equal(formatDuration(0), "0秒");
@@ -63,13 +55,9 @@ test("formatDuration formats per README examples", () => {
   assert.equal(formatDuration(-5000), "0秒");
 });
 
-// ------------------
-// parseManualTime
-// ------------------
+// 📌 parseManualTime
 
-// --------------------
-// 2026-11-15 12:00 JST
-// --------------------
+// 📌 2026-11-15 12:00 JST
 const NOW = Date.UTC(2026, 10, 15, 3, 0, 0);
 
 test("parseManualTime relative forms", () => {
@@ -77,13 +65,9 @@ test("parseManualTime relative forms", () => {
   assert.equal(parseManualTime("90分前", NOW), NOW - 90 * 60_000);
   assert.equal(parseManualTime("1時間30分前", NOW), NOW - 90 * 60_000);
   assert.equal(parseManualTime("3日前", NOW), NOW - 3 * 86400_000);
-  // ------------------
-  // full-width digits
-  // ------------------
+  // 📌 full-width digits
   assert.equal(parseManualTime("２時間前", NOW), NOW - 2 * 3600_000);
-  // ------------------
-  // over 30 days
-  // ------------------
+  // 📌 over 30 days
   assert.equal(parseManualTime("31日前", NOW), null);
   assert.equal(parseManualTime("0分前", NOW), null);
 });
@@ -97,9 +81,7 @@ test("parseManualTime rejects garbage instead of partially reading it (regressio
 });
 
 test("parseManualTime time-of-day forms (JST)", () => {
-  // ------------------------------------------------------------
-  // 11:00 today is in the past; 17:00 today is in the future -> yesterday.
-  // ------------------------------------------------------------
+  // 📌 11:00 today is in the past; 17:00 today is in the future -> yesterday.
   assert.equal(parseManualTime("11:00", NOW), Date.UTC(2026, 10, 15, 2, 0, 0));
   assert.equal(parseManualTime("17:00", NOW), Date.UTC(2026, 10, 14, 8, 0, 0));
   assert.equal(parseManualTime("2026-11-14 17:00", NOW), Date.UTC(2026, 10, 14, 8, 0, 0));
@@ -107,9 +89,7 @@ test("parseManualTime time-of-day forms (JST)", () => {
 });
 
 test("parseManualTime month/day rolls back a year around New Year (regression)", () => {
-  // --------------------
-  // 2026-01-15 12:00 JST
-  // --------------------
+  // 📌 2026-01-15 12:00 JST
   const jan = Date.UTC(2026, 0, 15, 3, 0, 0);
   assert.equal(parseManualTime("12-31 17:00", jan), Date.UTC(2025, 11, 31, 8, 0, 0));
 });
@@ -123,15 +103,11 @@ test("parseManualTime rejects invalid and future dates", () => {
 test("parseManualTime ISO 8601 requires an explicit offset (regression)", () => {
   assert.equal(parseManualTime("2026-11-14T17:00:00+09:00", NOW), Date.UTC(2026, 10, 14, 8, 0, 0));
   assert.equal(parseManualTime("2026-11-14T08:00:00Z", NOW), Date.UTC(2026, 10, 14, 8, 0, 0));
-  // ------------------------------------------------------------
-  // Date-only used to reach Date.parse and be read as UTC midnight.
-  // ------------------------------------------------------------
+  // 📌 Date-only used to reach Date.parse and be read as UTC midnight.
   assert.equal(parseManualTime("2026-11-13", NOW), null);
 });
 
-// ------------------
-// channelTypeLabel
-// ------------------
+// 🧩 channelTypeLabel
 
 test("channelTypeLabel names known types and falls back safely", () => {
   assert.equal(channelTypeLabel(ChannelType.GuildText), "テキストチャンネル");

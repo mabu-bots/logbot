@@ -17,7 +17,5 @@ export function isMessageLogExcluded(
   return false;
 }
 
-// ------------------------------------------------------------
-// Placeholder shown instead of a message body that is not recorded.
-// ------------------------------------------------------------
+// 📌 Placeholder shown instead of a message body that is not recorded.
 export const CONTENT_NOT_RECORDED = "(内容は記録されていません)";

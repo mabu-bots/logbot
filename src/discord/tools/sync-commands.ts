@@ -2,7 +2,6 @@ import { REST, Routes } from "discord.js";
 import { ConfigError, parseConfig } from "../../config/env.js";
 import { commandBuilders } from "../app.js";
 
-// ============================================================
 // 🔄 アプリケーションコマンドの上書き同期
 //
 // 📝 `npm run sync:commands` がコマンド登録の唯一の場所。
@@ -15,7 +14,6 @@ import { commandBuilders } from "../app.js";
 // 本文に無いコマンドは全て削除され、あるものは作成・更新される。マージはされない。
 // 3. 再度 GET して、実際のセットが目的のセットと完全一致することを検証する。
 // 一致しなければ成功と言わず非ゼロ終了する。
-// ============================================================
 let config;
 try {
   config = parseConfig(process.env, {

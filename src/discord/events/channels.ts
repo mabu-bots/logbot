@@ -3,13 +3,9 @@ import type { LogSender } from "../sendLog.js";
 import { channelTypeLabel } from "./helpers.js";
 
 export function registerChannelEvents(client: Client, sender: LogSender): void {
-  // ------------------
-  // 2.3 チャンネル
-  // ------------------
+  // 📌 2.3 チャンネル
 
-  // ---------------------
   // ➕ チャンネル作成ログ
-  // ---------------------
   client.on("channelCreate", async (channel) => {
     if (channel.isDMBased()) return;
     if (!channel.guildId) return;
@@ -25,9 +21,7 @@ export function registerChannelEvents(client: Client, sender: LogSender): void {
     );
   });
 
-  // -------------------------------------
   // 🔧 チャンネル更新ログ（名前変更のみ）
-  // -------------------------------------
   client.on("channelUpdate", async (oldChannel, newChannel) => {
     if (newChannel.isDMBased() || oldChannel.isDMBased()) return;
     if (!newChannel.guildId || oldChannel.name === newChannel.name) return;
@@ -37,9 +31,7 @@ export function registerChannelEvents(client: Client, sender: LogSender): void {
     ]);
   });
 
-  // ---------------------
   // ➖ チャンネル削除ログ
-  // ---------------------
   client.on("channelDelete", async (channel) => {
     if (channel.isDMBased()) return;
     if (!channel.guildId) return;

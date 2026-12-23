@@ -11,9 +11,7 @@ import { handleWatchingCommand, resolveWatchingText } from "../src/discord/comma
 import { PresenceCycle } from "../src/discord/presence.js";
 import { createLogger } from "../src/platform/logger.js";
 
-// =======================================
 // 🧪 テスト: コマンドハンドラと権限ゲート
-// =======================================
 
 interface ReplyPayload {
   embeds: Array<{ data: { title?: string; description?: string } }>;
@@ -57,9 +55,7 @@ function makeStore(t: { after: (fn: () => void) => void }): LogConfigStore {
   return store;
 }
 
-// ------------------
-// replyEmbed
-// ------------------
+// 📌 replyEmbed
 
 test("replyEmbed clamps an over-long description instead of failing the reply (regression: /vc list)", async () => {
   const { interaction, replies } = fakeInteraction({
@@ -84,9 +80,7 @@ test("replyEmbed uses the Ephemeral flag and survives an empty description", asy
   assert.equal(b.replies[0]!.flags, undefined);
 });
 
-// ------------------------------------------------------------
-// /log permission gate (regression: only the builder default was checked)
-// ------------------------------------------------------------
+// 🎨 /log permission gate (regression: only the builder default was checked)
 
 test("/log disable without ManageGuild changes nothing", async (t) => {
   const store = makeStore(t);
@@ -115,9 +109,7 @@ test("/log disable with ManageGuild works", async (t) => {
   assert.equal(store.get("g1", "message_edit"), null);
 });
 
-// ------------------------------------------------------------
-// /watching permission + guild gate (regression: no checks at all)
-// ------------------------------------------------------------
+// 🎨 /watching permission + guild gate (regression: no checks at all)
 
 function fakeClient() {
   const activities: string[] = [];
@@ -173,12 +165,10 @@ test("/watching set with ManageGuild applies and persists", async (t) => {
   });
   await handleWatchingCommand(interaction, presence, store);
   assert.equal(resolveWatchingText(store), "新しい文言");
-  // ------------------------------------------------------------
-  // 保存テキストは互換のため保持されるが、適用されるプレゼンスは
+  // 📁 保存テキストは互換のため保持されるが、適用されるプレゼンスは
   // 全Bot統一のプレゼンス・サイクル形式（経過時間／現在時刻の交互表示）。
   // 旧テストは統一前の「/help | 42ms」形式を期待していたため、
   // 本番コード（サイクル形式）に合わせて期待値を修正した。
-  // ------------------------------------------------------------
   assert.equal(activities.length, 1);
   assert.match(activities[0]!, /^ログボット \| (起動して \d+分|現在時刻 \d{2}:\d{2} JST)$/);
 });

@@ -5,9 +5,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { LogConfigStore } from "../src/platform/store.js";
 
-// ===============================
 // 🧪 テスト: 設定ストア（SQLite）
-// ===============================
 
 function makeDir(): string {
   return mkdtempSync(join(tmpdir(), "logbot-store-test-"));
@@ -30,9 +28,7 @@ test("log channel settings: set / get / getAll / delete", (t) => {
     ["message_edit", "ch2"],
     ["voice", "ch1"],
   ]);
-  // ------------------
-  // overwrite
-  // ------------------
+  // 📌 overwrite
   store.set("g1", "voice", "ch3");
   assert.equal(store.get("g1", "voice"), "ch3");
   store.delete("g1", "voice");
@@ -59,9 +55,7 @@ test("settings and voice session rows round-trip", (t) => {
     joined_at_ms: 123,
     estimated: 1,
   });
-  // ------------------------------------------------------------
-  // node:sqlite の行は null プロトタイプのため、deepEqual の前に展開する
-  // ------------------------------------------------------------
+  // 🗄️ node:sqlite の行は null プロトタイプのため、deepEqual の前に展開する
   assert.deepEqual(
     { ...store.getVoiceSession("g1", "u1") },
     {

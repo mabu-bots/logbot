@@ -1,9 +1,7 @@
-// ------------------------------------------------------------
-// Foundational log-type catalog. It lives in the config layer so env
+// ⚙️ Foundational log-type catalog. It lives in the config layer so env
 // parsing (LOG_ENABLED_TYPES) and the store can validate against it
 // without inverting the layer dependency direction; labels, emojis
 // and colors are presentation data in domain/logTypes.ts.
-// ------------------------------------------------------------
 
 export const LOG_TYPES = [
   "message_edit",
