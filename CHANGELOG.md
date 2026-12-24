@@ -2,6 +2,12 @@
 
 ## v2.0.0 - 2026-12-12
 
+- 本番反映: 済み（本番で稼働中。このRelease作成自体は本番変更ではない）
+- 実機確認: 本番稼働で確認済み（このタグ付けに伴う新規の実機確認は未実施）
+
+- 本番反映: 済み（本番で稼働中。このRelease作成自体は本番変更ではない）
+- 実機確認: 本番稼働で確認済み（このタグ付けに伴う新規の実機確認は未実施）
+
 First release of the redesigned implementation. Commands, user-facing
 strings, and data formats preserve parity with the previous release,
 while the internal structure and safe defaults were rebuilt.
