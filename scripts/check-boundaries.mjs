@@ -38,7 +38,9 @@ function layerOf(path) {
 }
 
 const violations = [];
+let checked = 0;
 for (const file of walk(srcRoot)) {
+  checked += 1;
   const layer = layerOf(file);
   const text = readFileSync(file, "utf8");
   if (layer !== "discord" && /from\s+["']discord\.js["']/.test(text)) {
@@ -60,6 +62,10 @@ for (const file of walk(srcRoot)) {
   }
 }
 
+if (checked === 0) {
+  console.error("境界チェックの対象ファイルが0件のため失敗として扱います");
+  process.exit(1);
+}
 if (violations.length > 0) {
   console.error(`Import boundary violations (${violations.length}):`);
   for (const v of violations) console.error(`  ${v}`);

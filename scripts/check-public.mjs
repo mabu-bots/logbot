@@ -23,7 +23,18 @@ import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SKIP_DIRS = new Set(["node_modules", "dist", ".git", "data"]);
-const TEXT_EXT = /\.(ts|js|mjs|cjs|json|md|yml|yaml|sh|bat|sql|example|service|txt)$/;
+const TEXT_EXT =
+  /\.(ts|js|mjs|cjs|json|md|yml|yaml|sh|bat|cmd|sql|example|service|txt|toml|ini|conf)$/;
+// 💡 拡張子のないテキストファイルも検査対象から漏らさない
+const TEXT_NAMES = new Set([
+  ".env.example",
+  ".gitignore",
+  ".gitattributes",
+  ".editorconfig",
+  ".node-version",
+  ".prettierignore",
+  "LICENSE",
+]);
 
 const SNOWFLAKE_ALLOWED = [
   /^(\d)\1{16,19}$/, // repeated-digit fakes, e.g. 111111111111111111
@@ -45,7 +56,7 @@ function* walk(dir) {
     if (SKIP_DIRS.has(entry)) continue;
     const path = join(dir, entry);
     if (statSync(path).isDirectory()) yield* walk(path);
-    else if (TEXT_EXT.test(entry) || entry === ".env.example") yield path;
+    else if (TEXT_EXT.test(entry) || TEXT_NAMES.has(entry)) yield path;
   }
 }
 
@@ -67,12 +78,14 @@ function scanLine(line, at, problems, rel) {
   }
   for (const match of line.matchAll(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g)) {
     if (!match[0].startsWith("127.") && match[0] !== "0.0.0.0") {
-      problems.push(`${at}: non-loopback IPv4 ${match[0]}`);
+      // 🔐 検出値そのものはログへ再掲しない
+      problems.push(`${at}: non-loopback IPv4`);
     }
   }
   for (const match of line.matchAll(/\b\d{17,20}\b/g)) {
     if (!SNOWFLAKE_ALLOWED.some((pattern) => pattern.test(match[0]))) {
-      problems.push(`${at}: snowflake-like ID ${match[0]}`);
+      // 🔐 検出値そのものはログへ再掲しない
+      problems.push(`${at}: snowflake-like ID`);
     }
   }
   if (LEGACY_NAME.test(line) && !LEGACY_NAME_ALLOWED.has(rel)) {
@@ -81,9 +94,11 @@ function scanLine(line, at, problems, rel) {
 }
 
 const problems = [];
+let scanned = 0;
 for (const file of walk(root)) {
   const rel = relative(root, file).split(sep).join("/");
   if (rel === "package-lock.json") continue;
+  scanned += 1;
   const lines = readFileSync(file, "utf8").split("\n");
   lines.forEach((line, index) => {
     scanLine(line, `${rel}:${index + 1}`, problems, rel);
@@ -107,6 +122,10 @@ if (process.argv.includes("--history")) {
   }
 }
 
+if (scanned === 0) {
+  console.error("公開前スキャンの対象ファイルが0件のため失敗として扱います");
+  process.exit(1);
+}
 if (problems.length > 0) {
   console.error(`Public-readiness problems (${problems.length}):`);
   for (const p of problems) console.error(`  ${p}`);

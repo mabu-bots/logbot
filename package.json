@@ -7,7 +7,7 @@
   "type": "module",
   "main": "dist/src/index.js",
   "engines": {
-    "node": ">=22 <27"
+    "node": ">=24 <27"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
@@ -16,7 +16,7 @@
     "dev": "tsx --env-file-if-exists=.env src/index.ts",
     "sync:commands": "node --env-file-if-exists=.env dist/src/discord/tools/sync-commands.js",
     "clear:commands": "node --env-file-if-exists=.env dist/src/discord/tools/clear-commands.js",
-    "test": "npm run build && node --test dist/tests/*.test.js",
+    "test": "node scripts/clean-dist.mjs && npm run build && node scripts/run-tests.mjs",
     "check:boundaries": "node scripts/check-boundaries.mjs",
     "check:public": "node scripts/check-public.mjs",
     "check": "npm run typecheck && npm run check:boundaries && npm run check:public && npm test",

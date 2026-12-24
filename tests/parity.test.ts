@@ -21,7 +21,7 @@ interface Fixture {
 }
 
 const fixture = JSON.parse(
-  readFileSync(join(process.cwd(), "tests/fixtures/commands.json"), "utf8"),
+  readFileSync(join(process.cwd(), "tests", "fixtures", "commands.json"), "utf8"),
 ) as Fixture;
 
 test("slash command definitions match the production fixture exactly", () => {

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { test } from "node:test";
 import type { Client } from "discord.js";
 import { ConfigError, parseConfig } from "../src/config/env.js";
@@ -20,7 +20,8 @@ import { LogConfigStore } from "../src/platform/store.js";
 test("config defaults are privacy-safe", () => {
   const config = parseConfig({}, { cwd: "/srv/bot" });
   assert.equal(config.token, null);
-  assert.equal(config.dataDir, "/srv/bot/data");
+  // 💡 パス区切りは OS 依存のため、期待値も resolve/join で組み立てる
+  assert.equal(config.dataDir, join(resolve("/srv/bot"), "data"));
   assert.equal(config.enableGuildMembersIntent, false);
   assert.equal(config.privacy.includeMessageContent, false);
   assert.equal(config.privacy.enabledLogTypes, null);
@@ -41,13 +42,13 @@ test("config: old env names keep working", () => {
   });
   assert.equal(config.token, "dummy");
   assert.equal(config.applicationId, "123");
-  assert.equal(config.dataDir, "/old/data");
+  assert.equal(config.dataDir, resolve("/old/data"));
   assert.equal(config.watchingText, "見守り中");
   assert.equal(config.backupOnStart, false);
   assert.equal(config.backupRetention, 3);
   assert.deepEqual(config.guildIds, ["111", "222"]);
   // 🤖 LOGBOT_DATA_DIR takes precedence over the legacy DATA_DIR.
-  assert.equal(parseConfig({ DATA_DIR: "/old", LOGBOT_DATA_DIR: "/new" }).dataDir, "/new");
+  assert.equal(parseConfig({ DATA_DIR: "/old", LOGBOT_DATA_DIR: "/new" }).dataDir, resolve("/new"));
 });
 
 test("config: token/application id required only when asked", () => {
