@@ -1,167 +1,241 @@
 # logbot
 
-Discord ログ専用ボット。ログ種別ごとに通知先チャンネルを個別に設定でき、VC通話時間の計測も行います。単体構成で、他の Bot とは接続しません。
+[English](README.md) | [日本語](README.ja.md)
 
-| 項目 | 内容 |
-| --- | --- |
-| バージョン | 2.0.0 |
-| 実装 | TypeScript（Node.js 24+, discord.js 14, `node:sqlite`） |
-| データ | SQLite `logbot.db`（WAL） |
+A Discord logging bot. Each log type can be routed to its own notification
+channel, and voice-channel session time is measured as well. It is a
+standalone bot and does not connect to other bots.
 
-## プライバシー既定値（重要）
+Note: the bot's user-facing messages are in Japanese.
 
-メッセージ記録系は、既定では安全側に倒してあります。**本文を記録したい場合だけ明示的に opt-in してください。**
+| Item           | Detail                                                 |
+| -------------- | ------------------------------------------------------ |
+| Version        | 2.0.0                                                  |
+| Implementation | TypeScript (Node.js 24+, discord.js 14, `node:sqlite`) |
+| Data           | SQLite `logbot.db` (WAL)                               |
 
-- **メッセージ本文は既定で記録しません**（`LOG_MESSAGE_CONTENT=false`）。編集・削除ログにはユーザー・チャンネル・メッセージID等のメタデータだけが載り、本文欄は「(内容は記録されていません)」になります。特権インテント Message Content も要求しません。本文が必要な場合のみ `LOG_MESSAGE_CONTENT=true` を設定し、Developer Portal でも Message Content Intent を有効化してください。
-- **メンバー系ログの特権インテントも opt-in** です（`ENABLE_GUILD_MEMBERS_INTENT=false` 既定）。参加・退出・ロール変更ログを使う場合は `true` にし、Portal でも Server Members Intent を有効化してください。
-- **記録対象を絞れます**: `LOG_ENABLED_TYPES`（送信を許可するログ種別の allowlist）、`LOG_EXCLUDED_CHANNEL_IDS` / `LOG_EXCLUDED_USER_IDS`（編集・削除ログを常に出さないチャンネル・ユーザー）。
-- **保持期間**: 送信したログメッセージは既定 **30日** で Bot が自動削除します（`LOG_RETENTION_DAYS`）。`0` は「無期限保持」の明示 opt-out です。なお、保持期間の対象は新実装が送信して記録したログだけです。旧実装が送った過去ログは記録が無いため自動削除されません。
-- 通知先が未設定のログ種別は送信されません（全体のデフォルトチャンネルはありません）。種別ごとに `/log set` で明示設定したものだけが送られます。
-- コマンド実行ログ（`[exec]`）にはコマンド名・ID・成否だけを記録し、ユーザー入力は含みません。
+## Privacy defaults (important)
 
-サーバー参加者への告知や、ログチャンネルの閲覧権限の絞り込みも併せて検討してください。
+Message logging defaults to the safe side. **Only opt in explicitly if you
+want message bodies recorded.**
 
-## 機能
+- **Message bodies are not recorded by default**
+  (`LOG_MESSAGE_CONTENT=false`). Edit/delete logs contain only metadata such
+  as the user, channel, and message ID, and the body field reads
+  "(content not recorded)". The privileged Message Content intent is not
+  requested either. Only if you need bodies, set `LOG_MESSAGE_CONTENT=true`
+  and also enable the Message Content Intent in the Developer Portal.
+- **The privileged intent for member logs is also opt-in**
+  (`ENABLE_GUILD_MEMBERS_INTENT=false` by default). To use join/leave/role
+  change logs, set it to `true` and enable the Server Members Intent in the
+  Portal as well.
+- **You can narrow what is recorded**: `LOG_ENABLED_TYPES` (allowlist of log
+  types that may be sent), `LOG_EXCLUDED_CHANNEL_IDS` /
+  `LOG_EXCLUDED_USER_IDS` (channels/users whose edit/delete logs are always
+  suppressed).
+- **Retention**: log messages sent by the bot are automatically deleted
+  after **30 days** by default (`LOG_RETENTION_DAYS`). `0` is an explicit
+  opt-out meaning "keep forever". Note that retention only covers logs this
+  implementation sent and recorded; past logs sent by the previous
+  implementation have no record and are not auto-deleted.
+- Log types without a configured destination are not sent (there is no
+  global default channel). Only types explicitly set per guild with
+  `/log set` are sent.
+- Command execution logs (`[exec]`) record only the command name, ID, and
+  success/failure; they never include user input.
 
-### ログ種別（12種）
+Please also consider informing server members and restricting who can view
+the log channels.
 
-Embed で通知します。タイトルに種別絵文字、フッターは `🔍 ログボット`、ヘッダーにサーバー名が入ります。
+## Features
 
-| 絵文字 | 種別 | 内容 |
-| --- | --- | --- |
-| ✏️ | `message_edit` | メッセージ編集（本文は opt-in 時のみ） |
-| 🗑️ | `message_delete` | メッセージ削除・一括削除（本文は opt-in 時のみ） |
-| 👋 | `member_join` | メンバー参加 |
-| 🚪 | `member_leave` | メンバー退出 |
-| 🎭 | `role_update` | ロール変更・ニックネーム変更 |
-| ➕ | `channel_create` | チャンネル作成 |
-| 🔧 | `channel_update` | チャンネル更新（名前変更） |
-| ➖ | `channel_delete` | チャンネル削除 |
-| 🎙️ | `voice` | VC参加・退出・移動（通話時間付き） |
-| 🔇 | `voice_state` | VCミュート・デフ・配信・ビデオ |
-| 🔨 | `member_ban` | メンバーBAN（理由は監査ログの対象一致エントリからのみ） |
-| 🔓 | `member_unban` | メンバーBAN解除 |
+### Log types (12)
 
-VCログ（`voice`）と状態変化（`voice_state`）は別種別なので、参加・退出だけ別チャンネル、ミュートは通知なし、といった分け方ができます。
+Notifications are embeds: the title carries a per-type emoji, the footer is
+`🔍 ログボット`, and the header shows the server name.
 
-### VC通話時間
+| Emoji | Type             | Content                                                     |
+| ----- | ---------------- | ----------------------------------------------------------- |
+| ✏️    | `message_edit`   | Message edited (body only when opted in)                    |
+| 🗑️    | `message_delete` | Message deleted / bulk deleted (body only when opted in)    |
+| 👋    | `member_join`    | Member joined                                               |
+| 🚪    | `member_leave`   | Member left                                                 |
+| 🎭    | `role_update`    | Role change / nickname change                               |
+| ➕    | `channel_create` | Channel created                                             |
+| 🔧    | `channel_update` | Channel updated (rename)                                    |
+| ➖    | `channel_delete` | Channel deleted                                             |
+| 🎙️    | `voice`          | Voice join/leave/move (with session duration)               |
+| 🔇    | `voice_state`    | Voice mute/deafen/stream/video                              |
+| 🔨    | `member_ban`     | Member banned (reason only from a matching audit log entry) |
+| 🔓    | `member_unban`   | Member unbanned                                             |
 
-- 個人・チャンネル両方の通話時間を計測します。参加時刻は SQLite に保存されるため Bot 再起動でもリセットされません。移動してもタイマーは継続します。
-- Bot 起動前から通話していた人は推定（Bot 起動時から計測）になり、注記が付きます。`/vc set`（管理者のみ）で参加時刻を手動補正できます（`2時間前` / `17:00` / `2026-11-14 17:00` 等、日本時間、未来・30日より前は不可）。
-- `/vc list` は公開メッセージでチャンネルごとに表示、`/vc time` は限定表示です。
+Voice logs (`voice`) and state changes (`voice_state`) are separate types,
+so you can, for example, send joins/leaves to one channel and mute events
+nowhere.
 
-### プレゼンス
+### Voice session time
 
-Playing で1分周期に「起動して <経過時間>」と「現在時刻 HH:MM JST」を交互表示します（分境界の200ms前に先行送信）。`/watching` の保存文言（既定 `ログを見守り中`）は互換のため保存・表示対象ですが、実際に適用されるプレゼンスは常にサイクル形式です。
+- Measures both per-user and per-channel voice time. Join times are stored
+  in SQLite, so they are not reset when the bot restarts. Moving channels
+  keeps the timer running.
+- People who were already in voice before the bot started are estimated
+  (measured from bot startup) and marked as such. `/vc set` (admins only)
+  manually corrects a join time (e.g. `2時間前`, `17:00`,
+  `2026-11-14 17:00`; Japan time; future times and times more than 30 days
+  ago are rejected).
+- `/vc list` is a public message grouped by channel; `/vc time` is an
+  ephemeral reply.
 
-## コマンド
+### Presence
 
-`/log` と `/watching` はサーバー管理（Manage Guild）権限が必要です（定義側の既定に加え実行時にも確認）。返信は基本的に実行者にだけ見える埋め込みです（`/vc list` のみ公開）。
+Playing status alternating every minute between "uptime <elapsed>" and the
+current time `HH:MM JST` (sent 200 ms before the minute boundary). The
+stored `/watching` text (default `ログを見守り中`) is kept and shown for
+compatibility, but the applied presence is always the cycle format.
 
-| コマンド | 権限 | 内容 |
-| --- | --- | --- |
-| `/log set event:<種別> channel:<#チャンネル>` | 管理 | その種別の通知先を設定（Bot権限不足時は警告） |
-| `/log disable event:<種別>` | 管理 | その種別の通知を止める |
-| `/log list` | 管理 | 全種別の通知先を一覧表示 |
-| `/watching set text:<文言>` | 管理 | 視聴中文言を保存（Bot全体、再起動後も維持） |
-| `/watching show` | 管理 | 現在のプレゼンス表示 |
-| `/watching reset` | 管理 | 保存文言を既定に戻す |
-| `/vc list` | 全員 | 通話中の全員と経過時間（公開） |
-| `/vc time user:<ユーザー>` | 全員 | 指定した人の通話経過時間 |
-| `/vc set user:<ユーザー> time:<時刻>` | 管理 | 参加時刻を手動設定 |
-| `/vc set channel:<VC> time:<時刻>` | 管理 | チャンネル通話開始時刻を手動設定 |
-| `/ping` | 全員 | 応答確認 |
+## Commands
 
-コマンド登録は Bot 起動時には行いません。`npm run sync:commands` がグローバルコマンドを上書き同期（PUT全置換＋検証）します。古いコマンドの掃除には `npm run clear:commands`（`DISCORD_GUILD_ID(S)` 指定でギルドコマンドも対象）を使います。
+`/log` and `/watching` require the Manage Guild permission (checked both in
+the command definition and at runtime). Replies are ephemeral embeds by
+default (only `/vc list` is public).
 
-## クイックスタート
+| Command                                    | Permission | Description                                                           |
+| ------------------------------------------ | ---------- | --------------------------------------------------------------------- |
+| `/log set event:<type> channel:<#channel>` | Admin      | Set the destination for that type (warns if the bot lacks permission) |
+| `/log disable event:<type>`                | Admin      | Stop notifications for that type                                      |
+| `/log list`                                | Admin      | List destinations for all types                                       |
+| `/watching set text:<text>`                | Admin      | Save the watching text (bot-wide, persists across restarts)           |
+| `/watching show`                           | Admin      | Current presence display                                              |
+| `/watching reset`                          | Admin      | Reset the stored text to the default                                  |
+| `/vc list`                                 | Everyone   | Everyone in voice and their elapsed time (public)                     |
+| `/vc time user:<user>`                     | Everyone   | Elapsed voice time for the given user                                 |
+| `/vc set user:<user> time:<time>`          | Admin      | Manually set a join time                                              |
+| `/vc set channel:<VC> time:<time>`         | Admin      | Manually set a channel session start time                             |
+| `/ping`                                    | Everyone   | Liveness check                                                        |
+
+Commands are not registered at bot startup. `npm run sync:commands`
+overwrites and syncs the global commands (full PUT replacement plus
+verification). Use `npm run clear:commands` to clean up old commands
+(with `DISCORD_GUILD_ID(S)` set, guild commands are included too).
+
+## Quick start
 
 ```bash
 npm ci
-cp .env.example .env   # DISCORD_TOKEN / DISCORD_APPLICATION_ID を設定
+cp .env.example .env   # set DISCORD_TOKEN / DISCORD_APPLICATION_ID
 npm run build
-npm run sync:commands  # 初回・コマンド変更時
+npm run sync:commands  # first time and whenever commands change
 npm start
 ```
 
-トークン未設定のまま起動すると、ネットワークへ一切接続せず設定エラーで終了します。開発時は `npm run dev`（tsx）。
+Starting without a token exits with a configuration error without connecting
+to the network at all. For development, use `npm run dev` (tsx).
 
 ```bash
 npm run typecheck
-npm test                # ビルド＋全テスト
-npm run check           # 型・境界・公開スキャン・テスト
+npm test                # build + all tests
+npm run check           # types, boundaries, public scan, tests
 npm run format:check
 ```
 
-## 必要なインテント・権限
+## Required intents and permissions
 
-- 既定のインテント: `Guilds`, `GuildMessages`, `GuildVoiceStates`, `GuildModeration`
-- opt-in 特権インテント: Server Members（`ENABLE_GUILD_MEMBERS_INTENT=true`、参加・退出・ロールログ用）、Message Content（`LOG_MESSAGE_CONTENT=true`、編集・削除の本文用）。Portal 側の有効化も必要です。
-- Bot 権限: チャンネルを見る、メッセージを送信する、埋め込みリンク。保持期間の自動削除は Bot 自身のメッセージ削除なので追加権限は不要です。BAN理由の取得には監査ログ閲覧権限があると表示されます（無ければ理由なし）。
+- Default intents: `Guilds`, `GuildMessages`, `GuildVoiceStates`,
+  `GuildModeration`
+- Opt-in privileged intents: Server Members
+  (`ENABLE_GUILD_MEMBERS_INTENT=true`, for join/leave/role logs) and
+  Message Content (`LOG_MESSAGE_CONTENT=true`, for edit/delete bodies).
+  Both also need to be enabled in the Portal.
+- Bot permissions: View Channel, Send Messages, Embed Links. Retention
+  auto-deletion deletes the bot's own messages, so no extra permission is
+  needed. Ban reasons are shown when the bot has the View Audit Log
+  permission (otherwise no reason is shown).
 
-## 環境変数
+## Environment variables
 
-| 変数 | 必須 | 既定値 | 説明 |
-| --- | --- | --- | --- |
-| `DISCORD_TOKEN` | ○ | - | Bot のトークン |
-| `DISCORD_APPLICATION_ID` | 同期時○ | - | アプリケーション ID（sync/clear 用） |
-| `DATA_DIR` | | `./data` | SQLite 保存先（旧名、互換維持） |
-| `LOGBOT_DATA_DIR` | | - | 保存先の新名（`DATA_DIR` より優先） |
-| `LOG_LEVEL` | | `info` | `debug` / `info` / `warn` / `error`（実際に反映されます） |
-| `WATCHING_TEXT` | | `ログを見守り中` | 視聴中文言の既定（保存値が優先） |
-| `LOG_MESSAGE_CONTENT` | | `false` | メッセージ本文の記録 opt-in |
-| `ENABLE_GUILD_MEMBERS_INTENT` | | `false` | メンバー系ログ用特権インテント opt-in |
-| `LOG_ENABLED_TYPES` | | （全種別可） | 送信許可するログ種別の allowlist |
-| `LOG_EXCLUDED_CHANNEL_IDS` | | - | 編集・削除ログを出さないチャンネルID |
-| `LOG_EXCLUDED_USER_IDS` | | - | 編集・削除ログを出さないユーザーID |
-| `LOG_RETENTION_DAYS` | | `30` | 送信済みログの保持日数（0=無期限） |
-| `DB_BACKUP_ON_START` | | `true` | 起動時バックアップ |
-| `DB_BACKUP_RETENTION` | | `10` | バックアップ保持世代数 |
-| `DISCORD_GUILD_ID` / `DISCORD_GUILD_IDS` | | - | `clear:commands` の対象ギルド |
+| Variable                                 | Required | Default          | Description                                                        |
+| ---------------------------------------- | -------- | ---------------- | ------------------------------------------------------------------ |
+| `DISCORD_TOKEN`                          | Yes      | -                | Bot token                                                          |
+| `DISCORD_APPLICATION_ID`                 | For sync | -                | Application ID (for sync/clear)                                    |
+| `DATA_DIR`                               |          | `./data`         | SQLite directory (legacy name, kept for compatibility)             |
+| `LOGBOT_DATA_DIR`                        |          | -                | New name for the data directory (takes precedence over `DATA_DIR`) |
+| `LOG_LEVEL`                              |          | `info`           | `debug` / `info` / `warn` / `error` (actually applied)             |
+| `WATCHING_TEXT`                          |          | `ログを見守り中` | Default watching text (stored value wins)                          |
+| `LOG_MESSAGE_CONTENT`                    |          | `false`          | Opt-in to recording message bodies                                 |
+| `ENABLE_GUILD_MEMBERS_INTENT`            |          | `false`          | Opt-in privileged intent for member logs                           |
+| `LOG_ENABLED_TYPES`                      |          | (all types)      | Allowlist of log types that may be sent                            |
+| `LOG_EXCLUDED_CHANNEL_IDS`               |          | -                | Channel IDs whose edit/delete logs are suppressed                  |
+| `LOG_EXCLUDED_USER_IDS`                  |          | -                | User IDs whose edit/delete logs are suppressed                     |
+| `LOG_RETENTION_DAYS`                     |          | `30`             | Days to keep sent logs (0 = forever)                               |
+| `DB_BACKUP_ON_START`                     |          | `true`           | Back up on startup                                                 |
+| `DB_BACKUP_RETENTION`                    |          | `10`             | Backup generations to keep                                         |
+| `DISCORD_GUILD_ID` / `DISCORD_GUILD_IDS` |          | -                | Target guilds for `clear:commands`                                 |
 
-未知の `LOG_*` / `LOGBOT_*` 等はタイプミスの疑いとして警告ログを出します。不正な値は起動時にエラーになります。`.env` は Node 標準の `--env-file-if-exists=.env` で読み込みます（`npm start` / sync / clear / pm2 テンプレート）。systemd では `EnvironmentFile=` を使います。
+Unknown `LOG_*` / `LOGBOT_*` etc. variables produce a warning log as
+suspected typos. Invalid values cause a startup error. `.env` is loaded with
+Node's built-in `--env-file-if-exists=.env` (`npm start` / sync / clear / the
+pm2 template); under systemd, use `EnvironmentFile=`.
 
-## データ
+## Data
 
-- `<データ保存先>/logbot.db`（SQLite、WAL、`node:sqlite`）。テーブル: `log_channels` / `settings` / `voice_sessions` / `voice_channel_sessions`、加えて保持期間用の `sent_log_messages`（追加テーブル）。
-- 起動時に前回 DB のバックアップ（`backups/<UTC時刻>/`、世代管理）と整合性チェックを行います。破損時は起動を拒否します。
+- `<data dir>/logbot.db` (SQLite, WAL, `node:sqlite`). Tables:
+  `log_channels` / `settings` / `voice_sessions` /
+  `voice_channel_sessions`, plus `sent_log_messages` for retention.
+- On startup, the previous DB is backed up (`backups/<UTC time>/`, with
+  generation management) and integrity-checked. Startup is refused if the
+  DB is corrupt.
 
-## 旧実装からの移行
+## Migrating from the previous implementation
 
-1. 旧プロセスを停止する。
-2. データは無変換で開けます。`DATA_DIR`（既定 `./data`）を旧と同じ場所に向けるだけです。`sent_log_messages` テーブルが起動時に追加されます。
-3. **プライバシー既定値の変更に注意**: 旧挙動（本文記録＋メンバー系ログ）を維持するには次を設定してください。
+1. Stop the old process.
+2. The data opens without conversion. Just point `DATA_DIR` (default
+   `./data`) at the same location as before. The `sent_log_messages` table
+   is added at startup.
+3. **Mind the privacy default changes**: to keep the old behavior (body
+   recording plus member logs), set the following.
    - `LOG_MESSAGE_CONTENT=true`
    - `ENABLE_GUILD_MEMBERS_INTENT=true`
-   - 保持期間を無効化したい場合は `LOG_RETENTION_DAYS=0`（既定30日で、新実装が送ったログから自動削除が始まります）
-4. `npm ci && npm run build && npm run sync:commands && npm start`。コマンド定義は旧と同一です。
-5. `LOG_LEVEL` は旧実装では未参照でしたが、新実装では実際に効きます。旧 `.env` に残っている値を確認してください。
+   - To disable retention, `LOG_RETENTION_DAYS=0` (default is 30 days, and
+     auto-deletion starts with logs sent by this implementation)
+4. `npm ci && npm run build && npm run sync:commands && npm start`.
+   Command definitions are identical to the previous implementation.
+5. `LOG_LEVEL` was unused by the previous implementation but actually takes
+   effect now. Check the value left in your old `.env`.
 
-## ディレクトリ構成
+## Directory layout
 
 ```
 src/
   index.ts            composition root
-  config/             環境変数解析・検証、ログ種別カタログ、プライバシーポリシー型
-  platform/           logger、execLog、backup、store（SQLite）
-  domain/             純ロジック: logTypes表示、privacy判定、text、presence、watchdog、voiceSessions
-  discord/            discord.js を使う唯一の層: app、sendLog、retention、presence、watchdog、
-                      commands/（log/watching/vc/ping/reply）、events/（messages/members/channels/voice/bans）、tools/
-tests/                node:test（旧テスト移植＋設定/プライバシー/保持期間/パリティ）
+  config/             environment parsing/validation, log type catalog, privacy policy types
+  platform/           logger, execLog, backup, store (SQLite)
+  domain/             pure logic: logTypes display, privacy decisions, text, presence, watchdog, voiceSessions
+  discord/            the only layer using discord.js: app, sendLog, retention, presence, watchdog,
+                      commands/ (log/watching/vc/ping/reply), events/ (messages/members/channels/voice/bans), tools/
+tests/                node:test (ported tests + config/privacy/retention/parity)
 scripts/              check-boundaries.mjs / check-public.mjs
-deploy/               pm2 / systemd テンプレート
-docs/parity.md        旧実装とのパリティ確認表
+deploy/               pm2 / systemd templates
+docs/parity.md        parity checklist against the previous implementation
 ```
 
-層の依存方向は `scripts/check-boundaries.mjs` で強制されます。
+Layer dependency direction is enforced by `scripts/check-boundaries.mjs`.
 
-## デプロイ
+## Deployment
 
 - pm2: `deploy/ecosystem.config.cjs`
-- systemd: `deploy/logbot.service`（パスは環境に合わせて編集）
+- systemd: `deploy/logbot.service` (edit paths for your environment)
 
-Node.js 24 以上が必要です（`node:sqlite` を使うため）。
+Node.js 24 or later is required (for `node:sqlite`).
 
-## ライセンス
+## Related documents
 
-MIT（[LICENSE](LICENSE)）。`package.json` は公開可否の最終判断まで `"private": true` です。
+- Design: [DESIGN.md](DESIGN.md)
+- Changelog: [CHANGELOG.md](CHANGELOG.md)
+- Parity notes: [docs/parity.md](docs/parity.md)
+- Contributing: [CONTRIBUTING.md](CONTRIBUTING.md)
+- Security: [SECURITY.md](SECURITY.md)
+
+## License
+
+MIT ([LICENSE](LICENSE)). `"private": true` in `package.json` is there to
+prevent accidental publishing to npm.

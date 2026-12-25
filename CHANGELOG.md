@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- ドキュメントを英日二本立てにした: `README.md`（英語）/ `README.ja.md`（日本語）、`CONTRIBUTING.ja.md`、`SECURITY.ja.md` を追加し、各冒頭に言語切替リンクを付けた。あわせて CONTRIBUTING の署名表記（SSH→GPG）と README の `private: true` の説明を実態へ是正した
+
 - CI を Node.js 24 / 26（Ubuntu）と Node.js 24（Windows）のマトリクスにし、対応範囲の下限・上限と Windows でも検証するようにした
 - CI で境界チェックと公開前スキャン（秘密値漏れ検査）を実行するようにした。公開前スキャンは検出値をログへ再掲せず、拡張子のないテキストファイルも対象に含め、対象0件は失敗として扱う
 - テスト実行を再帰収集のランナーに変え、サブディレクトリのテスト取りこぼし・シェルの glob 依存・古い `dist` の残留をなくし、テスト0件は失敗として扱うようにした
@@ -19,7 +21,6 @@
 First release of the redesigned implementation. Commands, user-facing
 strings, and data formats preserve parity with the previous release,
 while the internal structure and safe defaults were rebuilt.
-
 
 ### Changed
 

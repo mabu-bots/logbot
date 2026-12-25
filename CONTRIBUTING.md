@@ -1,5 +1,7 @@
 # Contributing
 
+[English](CONTRIBUTING.md) | [日本語](CONTRIBUTING.ja.md)
+
 ## Development workflow
 
 1. Open an issue first: purpose, planned work, definition of done.
@@ -18,7 +20,7 @@
 ## Commit messages
 
 English Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`,
-`chore:`, `refactor:`), SSH-signed.
+`chore:`, `refactor:`), GPG-signed.
 
 ## Notes
 
