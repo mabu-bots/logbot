@@ -44,6 +44,30 @@ English Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`,
   CHANGELOG section exists. Release notes come from that section and state
   whether the version is deployed / verified on real devices.
 
+## Dependency updates
+
+- Dependabot runs weekly (Monday 09:00 JST) for npm and GitHub Actions.
+  Minor/patch updates are grouped into one pull request per ecosystem;
+  major updates arrive as individual pull requests and need their own
+  review of breaking changes.
+- CI runs `npm run audit` (`npm audit --audit-level=high`) after
+  `npm ci`; high or critical advisories fail the build. Reproduce
+  locally with `npm ci && npm run audit`.
+- To update: merge the Dependabot pull request only with CI green, or
+  run `npm update <package>` (or edit the range) and commit the updated
+  `package.json` together with `package-lock.json`. Never edit the
+  lockfile by hand.
+- To roll back: revert the update commit (both `package.json` and
+  `package-lock.json`) and re-run `npm ci && npm run check`. If a
+  release already shipped, pin the previous known-good version in
+  `package.json`, regenerate the lockfile with `npm install`, and note
+  the reason in the issue.
+- If no fixed version exists yet, do not silence the audit as a whole
+  (no lowering `--audit-level`, no `continue-on-error`, no blanket
+  ignore). Record the advisory ID (GHSA/CVE), why it does not affect
+  this project or how it is mitigated, and the date checked in the
+  issue, then re-check weekly until a fix is available.
+
 ## Issues and pull requests
 
 - Create one issue per small topic. Split large work into small topics,

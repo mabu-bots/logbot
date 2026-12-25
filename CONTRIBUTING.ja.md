@@ -43,6 +43,29 @@
   タグと版表記の一致とCHANGELOG該当節の存在を検証する。Release本文は
   該当節の転記とし、本番反映・実機確認の状態を明記する。
 
+## 依存関係の更新
+
+- Dependabot は npm と GitHub Actions を対象に週次（月曜 09:00 JST）で
+  実行されます。minor/patch 更新は生態系ごとに 1 つの Pull Request へ
+  まとめられ、major 更新は個別の Pull Request として届くため、破壊的
+  変更を個別に確認してください。
+- CI は `npm ci` の後に `npm run audit`
+  （`npm audit --audit-level=high`）を実行し、high 以上の脆弱性で
+  失敗します。手元では `npm ci && npm run audit` で再現できます。
+- 更新手順: CI が緑の Dependabot Pull Request をマージするか、
+  `npm update <パッケージ>`（またはバージョン範囲の編集）を行い、
+  `package.json` と `package-lock.json` を一緒にコミットしてください。
+  ロックファイルは手で編集しないでください。
+- 戻し手順: 更新コミット（`package.json` と `package-lock.json` の
+  両方）を revert し、`npm ci && npm run check` を再実行してください。
+  既にリリース済みの場合は、動作確認済みの旧バージョンを
+  `package.json` に固定し、`npm install` でロックファイルを再生成して、
+  理由をイシューへ記録してください。
+- 修正版がまだ無い場合は、監査全体を黙らせないでください
+  （`--audit-level` の引き下げ、`continue-on-error`、一括無視は禁止）。
+  脆弱性 ID（GHSA/CVE）、本プロジェクトへ影響しない理由または緩和策、
+  確認日をイシューへ記録し、修正版が出るまで週次で再確認してください。
+
 ## イシューとプルリクエスト
 
 - イシューは小さい話題ごとに一つ作成してください。大きな作業は

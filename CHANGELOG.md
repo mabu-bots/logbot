@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- 依存関係の安定化機構を整備: CIへ脆弱性監査ジョブ（`npm ci` 後の `npm run audit`、high以上で失敗）を追加し、Dependabotを週次（月曜09:00 JST）でnpm・GitHub Actionsともminor/patchグループ化・major個別PRにそろえ、CONTRIBUTING英日へ更新・戻し手順と修正版なし脆弱性の記録・週次再確認手順を追記した
 - `/log preset` を追加: ログ種別の束（メッセージ・メンバー・モデレーション・チャンネル・VC・全部）をまとめて1チャンネルに設定できる（対象外の種別の設定はそのまま、Bot権限不足時の警告も維持）。類似プロジェクト Logger のプリセット一括設定の考え方を参考（出典: https://loggerbot.net/docs/all-logs ）
 - バージョンを 2.1.0 へ
 - CIの公開可否検査に合わせて、出典URLをアプリIDを含む形から公式サイトへ差し替えた

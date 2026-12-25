@@ -20,6 +20,7 @@
     "check:boundaries": "node scripts/check-boundaries.mjs",
     "check:public": "node scripts/check-public.mjs",
     "check": "npm run typecheck && npm run check:boundaries && npm run check:public && npm test",
+    "audit": "npm audit --audit-level=high",
     "format": "prettier --write \"src/**/*.ts\" \"tests/**/*.ts\" \"scripts/*.mjs\" \"package.json\" \"tsconfig.json\" \"deploy/*.cjs\" \".github/workflows/*.yml\" \".github/dependabot.yml\"",
     "format:check": "prettier --check \"src/**/*.ts\" \"tests/**/*.ts\" \"scripts/*.mjs\" \"package.json\" \"tsconfig.json\" \"deploy/*.cjs\" \".github/workflows/*.yml\" \".github/dependabot.yml\""
   },
