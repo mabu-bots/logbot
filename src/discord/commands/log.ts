@@ -4,7 +4,16 @@ import {
   SlashCommandBuilder,
   type ChatInputCommandInteraction,
 } from "discord.js";
-import { LOG_TYPES, LOG_TYPE_EMOJIS, LOG_TYPE_LABELS, isLogType } from "../../domain/logTypes.js";
+import {
+  LOG_PRESETS,
+  LOG_PRESET_LABELS,
+  LOG_TYPES,
+  LOG_TYPE_EMOJIS,
+  LOG_TYPE_LABELS,
+  isLogPreset,
+  isLogType,
+  type LogPreset,
+} from "../../domain/logTypes.js";
 import type { LogConfigStore } from "../../platform/store.js";
 import {
   EMBED_COLOR_ERROR,
@@ -52,7 +61,53 @@ export const logCommand = new SlashCommandBuilder()
           .addChoices(...LOG_TYPES.map((t) => ({ name: LOG_TYPE_LABELS[t], value: t }))),
       ),
   )
+  .addSubcommand((sub) =>
+    sub
+      .setName("preset")
+      .setDescription("ログ種別の束（プリセット）をまとめて1チャンネルに設定します")
+      .addStringOption((opt) =>
+        opt
+          .setName("preset")
+          .setDescription("プリセット")
+          .setRequired(true)
+          .addChoices(
+            ...(Object.keys(LOG_PRESETS) as LogPreset[]).map((p) => ({
+              name: LOG_PRESET_LABELS[p],
+              value: p,
+            })),
+          ),
+      )
+      .addChannelOption((opt) =>
+        opt
+          .setName("channel")
+          .setDescription("通知先チャンネル")
+          .setRequired(true)
+          .addChannelTypes(ChannelType.GuildText),
+      ),
+  )
   .addSubcommand((sub) => sub.setName("list").setDescription("全ログ種別の通知先を表示します"));
+
+// ⚠️ Bot が通知先チャンネルへ投稿できない場合の警告文（無ければ空文字）
+function missingPermissionWarning(
+  interaction: ChatInputCommandInteraction,
+  channel: unknown,
+): string {
+  const me = interaction.guild?.members.me;
+  const permissionsFor = (channel as { permissionsFor?: unknown } | null)?.permissionsFor;
+  if (!me || typeof permissionsFor !== "function") return "";
+  const perms = (permissionsFor as (m: typeof me) => { has: (f: bigint) => boolean } | null).call(
+    channel,
+    me,
+  );
+  if (!perms) return "";
+  const missing: string[] = [];
+  if (!perms.has(PermissionFlagsBits.ViewChannel)) missing.push("チャンネルを見る");
+  if (!perms.has(PermissionFlagsBits.SendMessages)) missing.push("メッセージを送信する");
+  if (!perms.has(PermissionFlagsBits.EmbedLinks)) missing.push("埋め込みリンク");
+  return missing.length
+    ? `\n⚠️ このチャンネルではBotに次の権限がありません：${missing.join("、")}。権限が付くまでログは送信されません。`
+    : "";
+}
 
 // 📋 /log コマンドの処理
 export async function handleLogCommand(
@@ -95,6 +150,29 @@ export async function handleLogCommand(
     await replyEmbed(interaction, "📋 ログ通知先一覧", sections.join("\n"));
     return;
   }
+  if (sub === "preset") {
+    const preset = interaction.options.getString("preset", true);
+    if (!isLogPreset(preset)) {
+      await replyEmbed(
+        interaction,
+        "⚠️ 不明なプリセットです",
+        "不明なプリセットです。",
+        EMBED_COLOR_ERROR,
+      );
+      return;
+    }
+    const channel = interaction.options.getChannel("channel", true);
+    const types = LOG_PRESETS[preset];
+    for (const type of types) store.set(guildId, type, channel.id);
+    const warning = missingPermissionWarning(interaction, channel);
+    await replyEmbed(
+      interaction,
+      `📦 ${LOG_PRESET_LABELS[preset]}`,
+      `${types.length}種別の通知先を <#${channel.id}> に設定しました（対象外の種別の設定はそのままです）。${warning}`,
+      EMBED_COLOR_SUCCESS,
+    );
+    return;
+  }
   const event = interaction.options.getString("event", true);
   if (!isLogType(event)) {
     await replyEmbed(
@@ -123,20 +201,7 @@ export async function handleLogCommand(
   // 送信時に捨てられてしまう。キャッシュからのベストエフォートで、
   // Bot のメンバー情報やチャンネルの権限上書きがキャッシュに無ければ
   // 設定を妨げずにチェックを省略する。
-  let warning = "";
-  const me = interaction.guild?.members.me;
-  if (me && "permissionsFor" in channel && typeof channel.permissionsFor === "function") {
-    const perms = channel.permissionsFor(me);
-    if (perms) {
-      const missing: string[] = [];
-      if (!perms.has(PermissionFlagsBits.ViewChannel)) missing.push("チャンネルを見る");
-      if (!perms.has(PermissionFlagsBits.SendMessages)) missing.push("メッセージを送信する");
-      if (!perms.has(PermissionFlagsBits.EmbedLinks)) missing.push("埋め込みリンク");
-      if (missing.length) {
-        warning = `\n⚠️ このチャンネルではBotに次の権限がありません：${missing.join("、")}。権限が付くまでログは送信されません。`;
-      }
-    }
-  }
+  const warning = missingPermissionWarning(interaction, channel);
   await replyEmbed(
     interaction,
     `${LOG_TYPE_EMOJIS[event]} ${LOG_TYPE_LABELS[event]}`,

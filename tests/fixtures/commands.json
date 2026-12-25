@@ -64,9 +64,7 @@
               "required": true
             },
             {
-              "channel_types": [
-                0
-              ],
+              "channel_types": [0],
               "name": "channel",
               "description": "通知先チャンネル",
               "required": true,
@@ -134,6 +132,52 @@
               "name": "event",
               "description": "ログ種別",
               "required": true
+            }
+          ]
+        },
+        {
+          "type": 1,
+          "name": "preset",
+          "description": "ログ種別の束（プリセット）をまとめて1チャンネルに設定します",
+          "options": [
+            {
+              "type": 3,
+              "choices": [
+                {
+                  "name": "メッセージ（編集・削除）",
+                  "value": "messages"
+                },
+                {
+                  "name": "メンバー（参加・退出・ロール変更）",
+                  "value": "members"
+                },
+                {
+                  "name": "モデレーション（BAN・BAN解除・ロール変更）",
+                  "value": "moderation"
+                },
+                {
+                  "name": "チャンネル（作成・更新・削除）",
+                  "value": "channels"
+                },
+                {
+                  "name": "VC（参加・退出・移動・状態）",
+                  "value": "voice"
+                },
+                {
+                  "name": "全部（全12種別）",
+                  "value": "all"
+                }
+              ],
+              "name": "preset",
+              "description": "プリセット",
+              "required": true
+            },
+            {
+              "channel_types": [0],
+              "name": "channel",
+              "description": "通知先チャンネル",
+              "required": true,
+              "type": 7
             }
           ]
         },
@@ -222,9 +266,7 @@
               "type": 6
             },
             {
-              "channel_types": [
-                2
-              ],
+              "channel_types": [2],
               "name": "channel",
               "description": "開始時刻を設定するVCチャンネル（通話中のチャンネルのみ）",
               "required": false,

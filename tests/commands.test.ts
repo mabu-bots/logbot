@@ -187,3 +187,19 @@ test("/watching set rejects a whitespace-only text instead of storing an empty s
   assert.equal(resolveWatchingText(store), "既存の文言");
   assert.ok(replies[0]!.embeds[0]!.data.title?.includes("空"));
 });
+
+test("/log preset sets every type in the preset and leaves others untouched", async (t) => {
+  const store = makeStore(t);
+  store.set("g1", "voice", "keep-ch");
+  const { interaction } = fakeInteraction({
+    guildId: "g1",
+    canManage: true,
+    sub: "preset",
+    strings: { preset: "messages" },
+  });
+  await handleLogCommand(interaction, store);
+  assert.equal(store.get("g1", "message_edit"), "ch1");
+  assert.equal(store.get("g1", "message_delete"), "ch1");
+  assert.equal(store.get("g1", "voice"), "keep-ch");
+  assert.equal(store.get("g1", "member_join"), null);
+});

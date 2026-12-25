@@ -10,7 +10,7 @@ Note: the bot's user-facing messages are in Japanese.
 
 | Item           | Detail                                                 |
 | -------------- | ------------------------------------------------------ |
-| Version        | 2.0.0                                                  |
+| Version        | 2.1.0                                                  |
 | Implementation | TypeScript (Node.js 24+, discord.js 14, `node:sqlite`) |
 | Data           | SQLite `logbot.db` (WAL)                               |
 
@@ -99,19 +99,20 @@ compatibility, but the applied presence is always the cycle format.
 the command definition and at runtime). Replies are ephemeral embeds by
 default (only `/vc list` is public).
 
-| Command                                    | Permission | Description                                                           |
-| ------------------------------------------ | ---------- | --------------------------------------------------------------------- |
-| `/log set event:<type> channel:<#channel>` | Admin      | Set the destination for that type (warns if the bot lacks permission) |
-| `/log disable event:<type>`                | Admin      | Stop notifications for that type                                      |
-| `/log list`                                | Admin      | List destinations for all types                                       |
-| `/watching set text:<text>`                | Admin      | Save the watching text (bot-wide, persists across restarts)           |
-| `/watching show`                           | Admin      | Current presence display                                              |
-| `/watching reset`                          | Admin      | Reset the stored text to the default                                  |
-| `/vc list`                                 | Everyone   | Everyone in voice and their elapsed time (public)                     |
-| `/vc time user:<user>`                     | Everyone   | Elapsed voice time for the given user                                 |
-| `/vc set user:<user> time:<time>`          | Admin      | Manually set a join time                                              |
-| `/vc set channel:<VC> time:<time>`         | Admin      | Manually set a channel session start time                             |
-| `/ping`                                    | Everyone   | Liveness check                                                        |
+| Command                                          | Permission | Description                                                                                                                        |
+| ------------------------------------------------ | ---------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `/log set event:<type> channel:<#channel>`       | Admin      | Set the destination for that type (warns if the bot lacks permission)                                                              |
+| `/log disable event:<type>`                      | Admin      | Stop notifications for that type                                                                                                   |
+| `/log preset preset:<preset> channel:<#channel>` | Admin      | Set a bundle of types (messages / members / moderation / channels / voice / all) to one channel at once; other types are untouched |
+| `/log list`                                      | Admin      | List destinations for all types                                                                                                    |
+| `/watching set text:<text>`                      | Admin      | Save the watching text (bot-wide, persists across restarts)                                                                        |
+| `/watching show`                                 | Admin      | Current presence display                                                                                                           |
+| `/watching reset`                                | Admin      | Reset the stored text to the default                                                                                               |
+| `/vc list`                                       | Everyone   | Everyone in voice and their elapsed time (public)                                                                                  |
+| `/vc time user:<user>`                           | Everyone   | Elapsed voice time for the given user                                                                                              |
+| `/vc set user:<user> time:<time>`                | Admin      | Manually set a join time                                                                                                           |
+| `/vc set channel:<VC> time:<time>`               | Admin      | Manually set a channel session start time                                                                                          |
+| `/ping`                                          | Everyone   | Liveness check                                                                                                                     |
 
 Commands are not registered at bot startup. `npm run sync:commands`
 overwrites and syncs the global commands (full PUT replacement plus
