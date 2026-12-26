@@ -5,7 +5,7 @@ import {
   type PrivacyPolicy,
 } from "../../domain/privacy.js";
 import type { LogSender } from "../sendLog.js";
-import { userLabel } from "./helpers.js";
+import { attachmentList, attachmentsChanged, userLabel } from "./helpers.js";
 
 // 📌 Message edit/delete logs. Privacy: bodies are recorded only when
 // the policy explicitly enables message content; otherwise these
@@ -46,8 +46,12 @@ export function registerMessageEvents(
     }
     const before = oldMessage.content;
     const after = afterMessage.content ?? "";
-    if (before === after) return;
-    await sender.send(afterMessage.guildId ?? newMessage.guildId, "message_edit", [
+    const beforeAttachments = [...(oldMessage.attachments?.values() ?? [])];
+    const afterAttachments = [...(afterMessage.attachments?.values() ?? [])];
+    const attachmentDiff = attachmentsChanged(beforeAttachments, afterAttachments);
+    // 📎 本文が同じでも添付の削除などは編集として記録する
+    if (before === after && !attachmentDiff) return;
+    const fields = [
       {
         name: "ユーザー",
         value: userLabel(afterMessage.author),
@@ -67,7 +71,17 @@ export function registerMessageEvents(
         name: "編集後",
         value: policy.includeMessageContent ? after || "(内容なし)" : CONTENT_NOT_RECORDED,
       },
-    ]);
+    ];
+    if (beforeAttachments.length || afterAttachments.length) {
+      fields.push({
+        name: "添付ファイル",
+        value: attachmentDiff
+          ? `変更前:\n${attachmentList(beforeAttachments, policy.includeMessageContent)}\n変更後:\n${attachmentList(afterAttachments, policy.includeMessageContent)}`
+          : attachmentList(afterAttachments, policy.includeMessageContent),
+        inline: false,
+      });
+    }
+    await sender.send(afterMessage.guildId ?? newMessage.guildId, "message_edit", fields);
   });
 
   // 🗑️ メッセージ削除ログ
@@ -81,7 +95,8 @@ export function registerMessageEvents(
     ) {
       return;
     }
-    await sender.send(message.guildId, "message_delete", [
+    const attachments = [...(message.attachments?.values() ?? [])];
+    const fields = [
       { name: "ユーザー", value: userLabel(message.author), inline: true },
       { name: "チャンネル", value: `<#${message.channelId}>`, inline: true },
       { name: "メッセージID", value: `\`${message.id}\``, inline: true },
@@ -91,7 +106,15 @@ export function registerMessageEvents(
           ? message.content || "(内容なし・取得できませんでした)"
           : CONTENT_NOT_RECORDED,
       },
-    ]);
+    ];
+    if (attachments.length) {
+      fields.push({
+        name: "添付ファイル",
+        value: attachmentList(attachments, policy.includeMessageContent),
+        inline: false,
+      });
+    }
+    await sender.send(message.guildId, "message_delete", fields);
   });
 
   // 🗑️ メッセージ一括削除ログ
@@ -99,12 +122,17 @@ export function registerMessageEvents(
     const first = messages.first();
     if (!first?.guildId) return;
     if (isMessageLogExcluded(policy, { channelId: first.channelId })) return;
+    // 📎 一括削除は添付の合計件数だけ示す（一覧は長くなりすぎるため）
+    const attachmentCount = messages.reduce((total, m) => total + (m.attachments?.size ?? 0), 0);
     await sender.send(
       first.guildId,
       "message_delete",
       [
         { name: "チャンネル", value: `<#${first.channelId}>`, inline: true },
         { name: "件数", value: `${messages.size}件`, inline: true },
+        ...(attachmentCount
+          ? [{ name: "添付ファイル", value: `${attachmentCount}件`, inline: true }]
+          : []),
         {
           name: "メッセージID",
           value: messages

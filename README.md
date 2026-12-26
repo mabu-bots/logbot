@@ -56,11 +56,11 @@ Notifications are embeds: the title carries a per-type emoji, the footer is
 
 | Emoji | Type             | Content                                                     |
 | ----- | ---------------- | ----------------------------------------------------------- |
-| ✏️    | `message_edit`   | Message edited (body only when opted in)                    |
-| 🗑️    | `message_delete` | Message deleted / bulk deleted (body only when opted in)    |
+| ✏️    | `message_edit`   | Message edited, with attachment list (body/file names only when opted in; attachment-only changes are logged too)                    |
+| 🗑️    | `message_delete` | Message deleted / bulk deleted, with attachment list or count (body/file names only when opted in)    |
 | 👋    | `member_join`    | Member joined                                               |
 | 🚪    | `member_leave`   | Member left                                                 |
-| 🎭    | `role_update`    | Role change / nickname change                               |
+| 🎭    | `role_update`    | Role change (added/removed diff only) / nickname change                               |
 | ➕    | `channel_create` | Channel created                                             |
 | 🔧    | `channel_update` | Channel updated (rename)                                    |
 | ➖    | `channel_delete` | Channel deleted                                             |

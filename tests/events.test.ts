@@ -31,6 +31,7 @@ function setup(t: { after: (fn: () => void) => void }) {
     rmSync(dir, { recursive: true, force: true });
   });
   store.set("g1", "message_edit", "logch");
+  store.set("g1", "message_delete", "logch");
   store.set("g1", "role_update", "logch");
   store.set("g1", "member_ban", "logch");
 
@@ -178,4 +179,47 @@ test("guildBanAdd reports no reason when the newest audit entries are for other 
   await handler(ban as never);
   assert.equal(sent.length, 1);
   assert.equal(fieldValue(sent, "理由"), "—", "another user's reason must not be attributed");
+});
+
+test("messageDelete lists attachments with name, size and link", async (t) => {
+  const { handlers, sent } = setup(t);
+  const handler = handlers.get("messageDelete")!;
+  await handler({
+    guildId: "g1",
+    author: { id: "u1", username: "taro", bot: false },
+    channelId: "c1",
+    id: "m1",
+    content: "写真です",
+    attachments: new Map([
+      ["a1", { id: "a1", name: "photo.png", url: "https://example.invalid/photo.png", size: 2048 }],
+    ]),
+  } as never);
+  assert.equal(sent.length, 1);
+  assert.match(fieldValue(sent, "添付ファイル") ?? "", /photo\.png（2\.0 KB）/);
+  assert.match(fieldValue(sent, "添付ファイル") ?? "", /example\.invalid\/photo\.png/);
+});
+
+test("messageUpdate logs an attachment-only change even when the body is unchanged", async (t) => {
+  const { handlers, sent } = setup(t);
+  const handler = handlers.get("messageUpdate")!;
+  const base = {
+    partial: false,
+    guildId: "g1",
+    author: { id: "u1", username: "taro", bot: false },
+    channelId: "c1",
+    id: "m1",
+    content: "同じ内容",
+  };
+  await handler(
+    {
+      ...base,
+      attachments: new Map([
+        ["a1", { id: "a1", name: "a.png", url: "https://example.invalid/a.png", size: 100 }],
+      ]),
+    } as never,
+    { ...base, attachments: new Map() } as never,
+  );
+  assert.equal(sent.length, 1);
+  assert.match(fieldValue(sent, "添付ファイル") ?? "", /変更前/);
+  assert.match(fieldValue(sent, "添付ファイル") ?? "", /変更後:\nなし/);
 });
