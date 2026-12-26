@@ -20,6 +20,15 @@ export const LOG_TYPE_LABELS: Record<LogType, string> = {
   voice_state: "VCミュート・デフ・配信",
   member_ban: "メンバーBAN",
   member_unban: "メンバーBAN解除",
+  guild_role_create: "ロール作成",
+  guild_role_delete: "ロール削除",
+  guild_role_update: "ロール更新",
+  thread_create: "スレッド作成",
+  thread_delete: "スレッド削除",
+  invite_create: "招待リンク作成",
+  invite_delete: "招待リンク削除",
+  emoji_create: "絵文字作成",
+  emoji_delete: "絵文字削除",
 };
 
 export const LOG_TYPE_EMOJIS: Record<LogType, string> = {
@@ -35,6 +44,15 @@ export const LOG_TYPE_EMOJIS: Record<LogType, string> = {
   voice_state: "🔇",
   member_ban: "🔨",
   member_unban: "🔓",
+  guild_role_create: "🎭",
+  guild_role_delete: "🎭",
+  guild_role_update: "🎭",
+  thread_create: "🧵",
+  thread_delete: "🧵",
+  invite_create: "🔗",
+  invite_delete: "🔗",
+  emoji_create: "😀",
+  emoji_delete: "😀",
 };
 
 export const LOG_TYPE_COLORS: Record<LogType, number> = {
@@ -50,6 +68,15 @@ export const LOG_TYPE_COLORS: Record<LogType, number> = {
   voice_state: 0x95a5a6,
   member_ban: 0xed4245,
   member_unban: 0x57f287,
+  guild_role_create: 0x57f287,
+  guild_role_delete: 0xed4245,
+  guild_role_update: 0xfee75c,
+  thread_create: 0x57f287,
+  thread_delete: 0xed4245,
+  invite_create: 0x5865f2,
+  invite_delete: 0x95a5a6,
+  emoji_create: 0x57f287,
+  emoji_delete: 0xed4245,
 };
 
 // 📦 プリセット: 種別をまとめて1チャンネルへ設定するための束
@@ -59,7 +86,23 @@ export const LOG_PRESETS = {
   messages: ["message_edit", "message_delete"],
   members: ["member_join", "member_leave", "role_update"],
   moderation: ["member_ban", "member_unban", "role_update"],
-  channels: ["channel_create", "channel_update", "channel_delete"],
+  channels: [
+    "channel_create",
+    "channel_update",
+    "channel_delete",
+    "thread_create",
+    "thread_delete",
+  ],
+  // 📌 サーバー構成（ロール・絵文字・招待リンク）の変更
+  server: [
+    "guild_role_create",
+    "guild_role_delete",
+    "guild_role_update",
+    "emoji_create",
+    "emoji_delete",
+    "invite_create",
+    "invite_delete",
+  ],
   voice: ["voice", "voice_state"],
   all: [...LOG_TYPES],
 } as const satisfies Record<string, readonly LogType[]>;
@@ -70,9 +113,10 @@ export const LOG_PRESET_LABELS: Record<LogPreset, string> = {
   messages: "メッセージ（編集・削除）",
   members: "メンバー（参加・退出・ロール変更）",
   moderation: "モデレーション（BAN・BAN解除・ロール変更）",
-  channels: "チャンネル（作成・更新・削除）",
+  channels: "チャンネル（作成・更新・削除・スレッド）",
+  server: "サーバー（ロール・絵文字・招待リンク）",
   voice: "VC（参加・退出・移動・状態）",
-  all: "全部（全12種別）",
+  all: "全部（全21種別）",
 };
 
 // 📌 文字列がプリセット名かどうか

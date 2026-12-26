@@ -49,7 +49,7 @@ the log channels.
 
 ## Features
 
-### Log types (12)
+### Log types (21)
 
 Notifications are embeds: the title carries a per-type emoji, the footer is
 `🔍 ログボット`, and the header shows the server name.
@@ -68,6 +68,15 @@ Notifications are embeds: the title carries a per-type emoji, the footer is
 | 🔇    | `voice_state`    | Voice mute/deafen/stream/video                              |
 | 🔨    | `member_ban`     | Member banned (reason only from a matching audit log entry) |
 | 🔓    | `member_unban`   | Member unbanned                                             |
+| 🎭    | `guild_role_create` | Role created                                            |
+| 🎭    | `guild_role_delete` | Role deleted                                            |
+| 🎭    | `guild_role_update` | Role updated (name/color/hoist/mentionable/permission diffs only; reorder-only changes are skipped) |
+| 🧵    | `thread_create`  | Thread created (new threads only)                       |
+| 🧵    | `thread_delete`  | Thread deleted                                          |
+| 🔗    | `invite_create`  | Invite created (code masked; creator, channel, expiry, max uses) |
+| 🔗    | `invite_delete`  | Invite deleted (code masked)                            |
+| 😀    | `emoji_create`   | Emoji created                                           |
+| 😀    | `emoji_delete`   | Emoji deleted                                           |
 
 Voice logs (`voice`) and state changes (`voice_state`) are separate types,
 so you can, for example, send joins/leaves to one channel and mute events
@@ -103,7 +112,7 @@ default (only `/vc list` is public).
 | ------------------------------------------------ | ---------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | `/log set event:<type> channel:<#channel>`       | Admin      | Set the destination for that type (warns if the bot lacks permission)                                                              |
 | `/log disable event:<type>`                      | Admin      | Stop notifications for that type                                                                                                   |
-| `/log preset preset:<preset> channel:<#channel>` | Admin      | Set a bundle of types (messages / members / moderation / channels / voice / all) to one channel at once; other types are untouched |
+| `/log preset preset:<preset> channel:<#channel>` | Admin      | Set a bundle of types (messages / members / moderation / channels / server / voice / all) to one channel at once; other types are untouched |
 | `/log list`                                      | Admin      | List destinations for all types                                                                                                    |
 | `/watching set text:<text>`                      | Admin      | Save the watching text (bot-wide, persists across restarts)                                                                        |
 | `/watching show`                                 | Admin      | Current presence display                                                                                                           |

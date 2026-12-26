@@ -111,3 +111,45 @@ export function channelTypeLabel(type: ChannelType): string {
       return "チャンネル";
   }
 }
+
+// 🎭 ロール更新の差分表示に必要な最小限の情報
+export interface RoleSnapshot {
+  name: string;
+  // 🎨 色（0 は色なし）
+  color: number;
+  hoist: boolean;
+  mentionable: boolean;
+  // 🔐 権限ビット列。変わったかどうかだけを示し、内訳は出さない
+  permissions: bigint;
+}
+
+// 🎭 ロールの変更点を差分で列挙する（並び順は材料に含めないため、
+// 並べ替えだけでは空になりログを出さない）
+export function roleDiffLines(before: RoleSnapshot, after: RoleSnapshot): string[] {
+  const lines: string[] = [];
+  if (before.name !== after.name) lines.push(`名前: ${before.name} → ${after.name}`);
+  if (before.color !== after.color) {
+    const hex = (color: number) =>
+      color === 0 ? "色なし" : `#${color.toString(16).padStart(6, "0")}`;
+    lines.push(`色: ${hex(before.color)} → ${hex(after.color)}`);
+  }
+  if (before.hoist !== after.hoist) {
+    lines.push(
+      `メンバー一覧で分けて表示: ${before.hoist ? "する" : "しない"} → ${after.hoist ? "する" : "しない"}`,
+    );
+  }
+  if (before.mentionable !== after.mentionable) {
+    lines.push(
+      `全員がメンション可能: ${before.mentionable ? "はい" : "いいえ"} → ${after.mentionable ? "はい" : "いいえ"}`,
+    );
+  }
+  if (before.permissions !== after.permissions) lines.push("権限が変更されました");
+  return lines;
+}
+
+// 🔗 招待コードのマスク表示（そのままでは参加に使えない形にする。
+// 先頭2文字だけ残して、運営が対象を照合できるようにする）
+export function maskInviteCode(code: string): string {
+  if (code.length <= 2) return "***";
+  return `${code.slice(0, 2)}***`;
+}

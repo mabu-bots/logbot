@@ -57,6 +57,42 @@
                 {
                   "name": "メンバーBAN解除",
                   "value": "member_unban"
+                },
+                {
+                  "name": "ロール作成",
+                  "value": "guild_role_create"
+                },
+                {
+                  "name": "ロール削除",
+                  "value": "guild_role_delete"
+                },
+                {
+                  "name": "ロール更新",
+                  "value": "guild_role_update"
+                },
+                {
+                  "name": "スレッド作成",
+                  "value": "thread_create"
+                },
+                {
+                  "name": "スレッド削除",
+                  "value": "thread_delete"
+                },
+                {
+                  "name": "招待リンク作成",
+                  "value": "invite_create"
+                },
+                {
+                  "name": "招待リンク削除",
+                  "value": "invite_delete"
+                },
+                {
+                  "name": "絵文字作成",
+                  "value": "emoji_create"
+                },
+                {
+                  "name": "絵文字削除",
+                  "value": "emoji_delete"
                 }
               ],
               "name": "event",
@@ -64,7 +100,9 @@
               "required": true
             },
             {
-              "channel_types": [0],
+              "channel_types": [
+                0
+              ],
               "name": "channel",
               "description": "通知先チャンネル",
               "required": true,
@@ -127,6 +165,42 @@
                 {
                   "name": "メンバーBAN解除",
                   "value": "member_unban"
+                },
+                {
+                  "name": "ロール作成",
+                  "value": "guild_role_create"
+                },
+                {
+                  "name": "ロール削除",
+                  "value": "guild_role_delete"
+                },
+                {
+                  "name": "ロール更新",
+                  "value": "guild_role_update"
+                },
+                {
+                  "name": "スレッド作成",
+                  "value": "thread_create"
+                },
+                {
+                  "name": "スレッド削除",
+                  "value": "thread_delete"
+                },
+                {
+                  "name": "招待リンク作成",
+                  "value": "invite_create"
+                },
+                {
+                  "name": "招待リンク削除",
+                  "value": "invite_delete"
+                },
+                {
+                  "name": "絵文字作成",
+                  "value": "emoji_create"
+                },
+                {
+                  "name": "絵文字削除",
+                  "value": "emoji_delete"
                 }
               ],
               "name": "event",
@@ -156,15 +230,19 @@
                   "value": "moderation"
                 },
                 {
-                  "name": "チャンネル（作成・更新・削除）",
+                  "name": "チャンネル（作成・更新・削除・スレッド）",
                   "value": "channels"
+                },
+                {
+                  "name": "サーバー（ロール・絵文字・招待リンク）",
+                  "value": "server"
                 },
                 {
                   "name": "VC（参加・退出・移動・状態）",
                   "value": "voice"
                 },
                 {
-                  "name": "全部（全12種別）",
+                  "name": "全部（全21種別）",
                   "value": "all"
                 }
               ],
@@ -173,7 +251,9 @@
               "required": true
             },
             {
-              "channel_types": [0],
+              "channel_types": [
+                0
+              ],
               "name": "channel",
               "description": "通知先チャンネル",
               "required": true,
@@ -266,7 +346,9 @@
               "type": 6
             },
             {
-              "channel_types": [2],
+              "channel_types": [
+                2
+              ],
               "name": "channel",
               "description": "開始時刻を設定するVCチャンネル（通話中のチャンネルのみ）",
               "required": false,
@@ -298,7 +380,16 @@
     "voice",
     "voice_state",
     "member_ban",
-    "member_unban"
+    "member_unban",
+    "guild_role_create",
+    "guild_role_delete",
+    "guild_role_update",
+    "thread_create",
+    "thread_delete",
+    "invite_create",
+    "invite_delete",
+    "emoji_create",
+    "emoji_delete"
   ],
   "labels": {
     "message_edit": "メッセージ編集",
@@ -312,7 +403,16 @@
     "voice": "VC参加・退出・移動",
     "voice_state": "VCミュート・デフ・配信",
     "member_ban": "メンバーBAN",
-    "member_unban": "メンバーBAN解除"
+    "member_unban": "メンバーBAN解除",
+    "guild_role_create": "ロール作成",
+    "guild_role_delete": "ロール削除",
+    "guild_role_update": "ロール更新",
+    "thread_create": "スレッド作成",
+    "thread_delete": "スレッド削除",
+    "invite_create": "招待リンク作成",
+    "invite_delete": "招待リンク削除",
+    "emoji_create": "絵文字作成",
+    "emoji_delete": "絵文字削除"
   },
   "emojis": {
     "message_edit": "✏️",
@@ -326,7 +426,16 @@
     "voice": "🎙️",
     "voice_state": "🔇",
     "member_ban": "🔨",
-    "member_unban": "🔓"
+    "member_unban": "🔓",
+    "guild_role_create": "🎭",
+    "guild_role_delete": "🎭",
+    "guild_role_update": "🎭",
+    "thread_create": "🧵",
+    "thread_delete": "🧵",
+    "invite_create": "🔗",
+    "invite_delete": "🔗",
+    "emoji_create": "😀",
+    "emoji_delete": "😀"
   },
   "colors": {
     "message_edit": 16705372,
@@ -340,6 +449,15 @@
     "voice": 10181046,
     "voice_state": 9807270,
     "member_ban": 15548997,
-    "member_unban": 5763719
+    "member_unban": 5763719,
+    "guild_role_create": 5763719,
+    "guild_role_delete": 15548997,
+    "guild_role_update": 16705372,
+    "thread_create": 5763719,
+    "thread_delete": 15548997,
+    "invite_create": 5793266,
+    "invite_delete": 9807270,
+    "emoji_create": 5763719,
+    "emoji_delete": 15548997
   }
 }
