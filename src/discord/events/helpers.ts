@@ -21,6 +21,62 @@ export function diffRoles(
   };
 }
 
+// 📎 添付ファイルの表示に必要な最小限の情報
+export interface AttachmentInfo {
+  id?: string;
+  name?: string | null;
+  url?: string;
+  size?: number;
+  contentType?: string | null;
+}
+
+// 📎 ファイルサイズを読みやすい単位で表示する
+export function formatBytes(size: number | undefined): string {
+  if (size === undefined || !Number.isFinite(size) || size < 0) return "サイズ不明";
+  if (size < 1024) return `${size} B`;
+  const units = ["KB", "MB", "GB"];
+  let value = size;
+  let unit = "B";
+  for (const next of units) {
+    if (value < 1024) break;
+    value /= 1024;
+    unit = next;
+  }
+  return `${value >= 100 ? Math.round(value) : value.toFixed(1)} ${unit}`;
+}
+
+// 📎 添付一覧をログ表示用に整形する（最大10件、超過分は件数だけ示す）
+// 📝 本文記録が無効なときはファイル名・URLも内容に当たるため件数だけにする
+export function attachmentList(
+  attachments: Iterable<AttachmentInfo>,
+  includeDetails: boolean,
+): string {
+  const items = [...attachments];
+  if (!items.length) return "なし";
+  if (!includeDetails) return `${items.length}件（内容は記録されていません）`;
+  const lines = items.slice(0, 10).map((item) => {
+    const name = (item.name ?? "ファイル").replace(/[[\]()<>`]/g, "");
+    const label = `${name}（${formatBytes(item.size)}）`;
+    return item.url ? `- [${label}](${item.url})` : `- ${label}`;
+  });
+  if (items.length > 10) lines.push(`…ほか${items.length - 10}件`);
+  return lines.join("\n");
+}
+
+// 📎 添付の顔ぶれが変わったかどうか（ID優先、無ければURLで比べる）
+export function attachmentsChanged(
+  before: Iterable<AttachmentInfo>,
+  after: Iterable<AttachmentInfo>,
+): boolean {
+  const key = (item: AttachmentInfo) => item.id ?? item.url ?? item.name ?? "";
+  const beforeKeys = [...before].map(key).sort();
+  const afterKeys = [...after].map(key).sort();
+  return (
+    beforeKeys.length !== afterKeys.length ||
+    beforeKeys.some((value, index) => value !== afterKeys[index])
+  );
+}
+
 // 🎭 ロール ID をメンション形式に変換する（空なら「なし」）
 export function mentionRoles(ids: string[]): string {
   return ids.length ? ids.map((id) => `<@&${id}>`).join(", ") : "なし";
