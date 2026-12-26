@@ -5,6 +5,8 @@ import {
   attachmentsChanged,
   diffRoles,
   formatBytes,
+  maskInviteCode,
+  roleDiffLines,
 } from "../src/discord/events/helpers.js";
 
 // 🧪 テスト: 表示ヘルパー（添付一覧・ロール差分）
@@ -48,4 +50,23 @@ test("diffRoles returns only added and removed roles", () => {
     removed: ["r1"],
   });
   assert.deepEqual(diffRoles(["r1"], ["r1"]), { added: [], removed: [] });
+});
+
+test("roleDiffLines lists name, color, flags and permission changes", () => {
+  const before = { name: "運営", color: 0, hoist: false, mentionable: false, permissions: 8n };
+  assert.deepEqual(roleDiffLines(before, { ...before }), []);
+  const lines = roleDiffLines(before, {
+    name: "管理",
+    color: 0x00ff00,
+    hoist: true,
+    mentionable: true,
+    permissions: 16n,
+  });
+  assert.equal(lines.length, 5);
+  assert.match(lines.join("\n"), /権限が変更されました/);
+});
+
+test("maskInviteCode keeps only the first two characters", () => {
+  assert.equal(maskInviteCode("abcdef"), "ab***");
+  assert.equal(maskInviteCode("ab"), "***");
 });

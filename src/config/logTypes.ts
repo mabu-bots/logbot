@@ -16,6 +16,17 @@ export const LOG_TYPES = [
   "voice_state",
   "member_ban",
   "member_unban",
+  // 📌 サーバー構成の変更（#5 で優先順位を決めて追加。通知先未設定なら
+  // 送信されない opt-in 方式は従来どおり）
+  "guild_role_create",
+  "guild_role_delete",
+  "guild_role_update",
+  "thread_create",
+  "thread_delete",
+  "invite_create",
+  "invite_delete",
+  "emoji_create",
+  "emoji_delete",
 ] as const;
 
 export type LogType = (typeof LOG_TYPES)[number];

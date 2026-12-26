@@ -34,6 +34,11 @@ function setup(t: { after: (fn: () => void) => void }) {
   store.set("g1", "message_delete", "logch");
   store.set("g1", "role_update", "logch");
   store.set("g1", "member_ban", "logch");
+  store.set("g1", "guild_role_create", "logch");
+  store.set("g1", "guild_role_update", "logch");
+  store.set("g1", "thread_create", "logch");
+  store.set("g1", "invite_create", "logch");
+  store.set("g1", "emoji_delete", "logch");
 
   const sent: SentPayload[] = [];
   const logChannel = {
@@ -222,4 +227,78 @@ test("messageUpdate logs an attachment-only change even when the body is unchang
   assert.equal(sent.length, 1);
   assert.match(fieldValue(sent, "添付ファイル") ?? "", /変更前/);
   assert.match(fieldValue(sent, "添付ファイル") ?? "", /変更後:\nなし/);
+});
+
+// 📌 サーバー構成ログ（#5 で追加した種別）
+
+test("roleCreate logs the new role", async (t) => {
+  const { handlers, sent } = setup(t);
+  await handlers.get("roleCreate")!({
+    id: "r1",
+    name: "運営",
+    guild: { id: "g1" },
+  } as never);
+  assert.equal(sent.length, 1);
+  assert.match(fieldValue(sent, "名前") ?? "", /運営/);
+});
+
+test("roleUpdate logs only real diffs and ignores position-only changes", async (t) => {
+  const { handlers, sent } = setup(t);
+  const base = {
+    id: "r1",
+    name: "運営",
+    color: 0,
+    hoist: false,
+    mentionable: false,
+    permissions: { bitfield: 8n },
+    guild: { id: "g1" },
+  };
+  // 📌 並び順だけの変更（差分なし）はログを出さない
+  await handlers.get("roleUpdate")!(base as never, { ...base } as never);
+  assert.equal(sent.length, 0);
+  await handlers.get("roleUpdate")!(
+    base as never,
+    { ...base, name: "管理", color: 0xff0000 } as never,
+  );
+  assert.equal(sent.length, 1);
+  assert.match(fieldValue(sent, "変更") ?? "", /名前: 運営 → 管理/);
+  assert.match(fieldValue(sent, "変更") ?? "", /色: 色なし → #ff0000/);
+});
+
+test("threadCreate logs only newly created threads", async (t) => {
+  const { handlers, sent } = setup(t);
+  const thread = { id: "th1", name: "相談", guildId: "g1", parentId: "c1" };
+  // 📌 既存スレッドへの参加・同期（newlyCreated=false）は出さない
+  await handlers.get("threadCreate")!(thread as never, false as never);
+  assert.equal(sent.length, 0);
+  await handlers.get("threadCreate")!(thread as never, true as never);
+  assert.equal(sent.length, 1);
+  assert.match(fieldValue(sent, "名前") ?? "", /相談/);
+});
+
+test("inviteCreate masks the invite code", async (t) => {
+  const { handlers, sent } = setup(t);
+  await handlers.get("inviteCreate")!({
+    code: "abcdef",
+    guild: { id: "g1" },
+    channelId: "c1",
+    inviter: { id: "u1", username: "alice" },
+    expiresTimestamp: null,
+    maxUses: 0,
+  } as never);
+  assert.equal(sent.length, 1);
+  const code = fieldValue(sent, "コード") ?? "";
+  assert.match(code, /ab\*\*\*/);
+  assert.doesNotMatch(code, /abcdef/);
+});
+
+test("emojiDelete logs name and id", async (t) => {
+  const { handlers, sent } = setup(t);
+  await handlers.get("emojiDelete")!({
+    id: "e1",
+    name: "wave",
+    guild: { id: "g1" },
+  } as never);
+  assert.equal(sent.length, 1);
+  assert.match(fieldValue(sent, "名前") ?? "", /wave/);
 });

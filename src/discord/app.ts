@@ -40,6 +40,10 @@ export function createClient(deps: AppDeps): {
     GatewayIntentBits.GuildMessages,
     GatewayIntentBits.GuildVoiceStates,
     GatewayIntentBits.GuildModeration,
+    // 📌 非特権インテント: 絵文字・招待リンクの作成/削除ログ用。
+    // Portal での有効化は不要で、追加権限も要求しない
+    GatewayIntentBits.GuildExpressions,
+    GatewayIntentBits.GuildInvites,
   ];
   if (config.enableGuildMembersIntent) {
     // 📌 Privileged intent, opt-in: member join/leave/role logs.

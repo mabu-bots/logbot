@@ -4,6 +4,7 @@ import type { VoiceSessionTracker } from "../../domain/voiceSessions.js";
 import type { LogSender } from "../sendLog.js";
 import { registerBanEvents } from "./bans.js";
 import { registerChannelEvents } from "./channels.js";
+import { registerGuildEvents } from "./guild.js";
 import { registerMemberEvents } from "./members.js";
 import { registerMessageEvents } from "./messages.js";
 import { registerVoiceEvents } from "./voice.js";
@@ -24,4 +25,5 @@ export function registerEvents(
   registerChannelEvents(client, sender);
   registerVoiceEvents(client, sender, tracker);
   registerBanEvents(client, sender);
+  registerGuildEvents(client, sender);
 }
