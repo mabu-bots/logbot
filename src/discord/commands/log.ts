@@ -109,6 +109,19 @@ function missingPermissionWarning(
     : "";
 }
 
+// ⚠️ 通知先が全員に見えるチャンネルの場合の警告（非公開チャンネルの
+// ログやメッセージ本文が広く流れるため）
+function publicChannelWarning(interaction: ChatInputCommandInteraction, channel: unknown): string {
+  const everyone = interaction.guild?.roles?.everyone;
+  const permissionsFor = (channel as { permissionsFor?: unknown } | null)?.permissionsFor;
+  if (!everyone || typeof permissionsFor !== "function") return "";
+  const perms = (
+    permissionsFor as (r: typeof everyone) => { has: (f: bigint) => boolean } | null
+  ).call(channel, everyone);
+  if (!perms?.has(PermissionFlagsBits.ViewChannel)) return "";
+  return "\n⚠️ この通知先は全メンバーが見られます。非公開チャンネルの内容や削除メッセージが広く流れるため、運営だけが見られるチャンネルを推奨します。";
+}
+
 // 📋 /log コマンドの処理
 export async function handleLogCommand(
   interaction: ChatInputCommandInteraction,
@@ -138,7 +151,14 @@ export async function handleLogCommand(
     sections.push(`✅ **通知する（${on.length}件）**`);
     sections.push(
       on.length
-        ? on.map((t) => `${LOG_TYPE_EMOJIS[t]} ${LOG_TYPE_LABELS[t]} → <#${all.get(t)}>`).join("\n")
+        ? on
+            .map((t) => {
+              const channelId = all.get(t) ?? "";
+              const name = interaction.guild?.channels.cache.get(channelId)?.name;
+              const label = name ? `#${name}` : "チャンネル";
+              return `${LOG_TYPE_EMOJIS[t]} ${LOG_TYPE_LABELS[t]} → [${label}](https://discord.com/channels/${guildId}/${channelId})`;
+            })
+            .join("\n")
         : "なし",
     );
     sections.push(`\n⛔ **通知しない（${off.length}件）**`);
@@ -164,7 +184,8 @@ export async function handleLogCommand(
     const channel = interaction.options.getChannel("channel", true);
     const types = LOG_PRESETS[preset];
     for (const type of types) store.set(guildId, type, channel.id);
-    const warning = missingPermissionWarning(interaction, channel);
+    const warning =
+      missingPermissionWarning(interaction, channel) + publicChannelWarning(interaction, channel);
     await replyEmbed(
       interaction,
       `📦 ${LOG_PRESET_LABELS[preset]}`,
@@ -201,7 +222,8 @@ export async function handleLogCommand(
   // 送信時に捨てられてしまう。キャッシュからのベストエフォートで、
   // Bot のメンバー情報やチャンネルの権限上書きがキャッシュに無ければ
   // 設定を妨げずにチェックを省略する。
-  const warning = missingPermissionWarning(interaction, channel);
+  const warning =
+    missingPermissionWarning(interaction, channel) + publicChannelWarning(interaction, channel);
   await replyEmbed(
     interaction,
     `${LOG_TYPE_EMOJIS[event]} ${LOG_TYPE_LABELS[event]}`,

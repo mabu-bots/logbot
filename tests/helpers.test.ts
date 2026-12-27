@@ -3,10 +3,13 @@ import { test } from "node:test";
 import {
   attachmentList,
   attachmentsChanged,
+  channelLabel,
   diffRoles,
   formatBytes,
   maskInviteCode,
+  permissionDiffLines,
   roleDiffLines,
+  roleLabels,
 } from "../src/discord/events/helpers.js";
 
 // 🧪 テスト: 表示ヘルパー（添付一覧・ロール差分）
@@ -62,11 +65,32 @@ test("roleDiffLines lists name, color, flags and permission changes", () => {
     mentionable: true,
     permissions: 16n,
   });
-  assert.equal(lines.length, 5);
-  assert.match(lines.join("\n"), /権限が変更されました/);
+  assert.equal(lines.length, 6);
+  assert.match(lines.join("\n"), /権限を追加: チャンネルの管理/);
+  assert.match(lines.join("\n"), /権限を削除: 管理者/);
 });
 
 test("maskInviteCode keeps only the first two characters", () => {
   assert.equal(maskInviteCode("abcdef"), "ab***");
   assert.equal(maskInviteCode("ab"), "***");
+});
+
+test("channelLabel uses plain name with URL link (hidden-channel safe)", () => {
+  assert.equal(channelLabel("g1", "c1", "運営"), "[#運営](https://discord.com/channels/g1/c1)");
+  assert.equal(channelLabel("g1", "c1", null), "[チャンネル](https://discord.com/channels/g1/c1)");
+});
+
+test("roleLabels shows plain role names, falling back to IDs", () => {
+  assert.equal(roleLabels(["r1"], new Map([["r1", "運営"]])), "@運営");
+  assert.match(roleLabels(["r9"]), /r9/);
+  assert.equal(roleLabels([]), "なし");
+});
+
+test("permissionDiffLines names added and removed permissions in Japanese", () => {
+  // 📌 ViewChannel (1024) を追加、SendMessages (2048) を削除
+  assert.deepEqual(permissionDiffLines(2048n, 1024n), [
+    "権限を追加: チャンネルを見る",
+    "権限を削除: メッセージを送信",
+  ]);
+  assert.deepEqual(permissionDiffLines(8n, 8n), []);
 });

@@ -146,7 +146,8 @@ test("guildMemberUpdate with a partial old member does not invent added roles (r
     newMember as never,
   );
   assert.equal(sent.length, 1);
-  assert.equal(fieldValue(sent, "追加ロール"), "<@&r1>, <@&r2>");
+  assert.match(fieldValue(sent, "追加ロール") ?? "", /r1/);
+  assert.doesNotMatch(fieldValue(sent, "追加ロール") ?? "", /<@&/);
 });
 
 test("guildBanAdd takes the reason only from the audit entry for THIS user (regression)", async (t) => {
@@ -239,7 +240,7 @@ test("roleCreate logs the new role", async (t) => {
     guild: { id: "g1" },
   } as never);
   assert.equal(sent.length, 1);
-  assert.match(fieldValue(sent, "名前") ?? "", /運営/);
+  assert.match(fieldValue(sent, "ロール") ?? "", /@運営/);
 });
 
 test("roleUpdate logs only real diffs and ignores position-only changes", async (t) => {
@@ -273,7 +274,7 @@ test("threadCreate logs only newly created threads", async (t) => {
   assert.equal(sent.length, 0);
   await handlers.get("threadCreate")!(thread as never, true as never);
   assert.equal(sent.length, 1);
-  assert.match(fieldValue(sent, "名前") ?? "", /相談/);
+  assert.match(fieldValue(sent, "スレッド") ?? "", /#相談/);
 });
 
 test("inviteCreate masks the invite code", async (t) => {

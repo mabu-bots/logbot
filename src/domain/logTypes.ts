@@ -12,7 +12,7 @@ export const LOG_TYPE_LABELS: Record<LogType, string> = {
   message_delete: "メッセージ削除",
   member_join: "メンバー参加",
   member_leave: "メンバー退出",
-  role_update: "ロール変更",
+  role_update: "ロール・ニックネーム・タイムアウト変更",
   channel_create: "チャンネル作成",
   channel_update: "チャンネル更新",
   channel_delete: "チャンネル削除",
@@ -29,6 +29,10 @@ export const LOG_TYPE_LABELS: Record<LogType, string> = {
   invite_delete: "招待リンク削除",
   emoji_create: "絵文字作成",
   emoji_delete: "絵文字削除",
+  thread_update: "スレッド更新",
+  emoji_update: "絵文字更新",
+  sticker_create: "スタンプ作成",
+  sticker_delete: "スタンプ削除",
 };
 
 export const LOG_TYPE_EMOJIS: Record<LogType, string> = {
@@ -53,6 +57,10 @@ export const LOG_TYPE_EMOJIS: Record<LogType, string> = {
   invite_delete: "🔗",
   emoji_create: "😀",
   emoji_delete: "😀",
+  thread_update: "🧵",
+  emoji_update: "😀",
+  sticker_create: "🏷️",
+  sticker_delete: "🏷️",
 };
 
 export const LOG_TYPE_COLORS: Record<LogType, number> = {
@@ -77,6 +85,10 @@ export const LOG_TYPE_COLORS: Record<LogType, number> = {
   invite_delete: 0x95a5a6,
   emoji_create: 0x57f287,
   emoji_delete: 0xed4245,
+  thread_update: 0xfee75c,
+  emoji_update: 0xfee75c,
+  sticker_create: 0x57f287,
+  sticker_delete: 0xed4245,
 };
 
 // 📦 プリセット: 種別をまとめて1チャンネルへ設定するための束
@@ -91,6 +103,7 @@ export const LOG_PRESETS = {
     "channel_update",
     "channel_delete",
     "thread_create",
+    "thread_update",
     "thread_delete",
   ],
   // 📌 サーバー構成（ロール・絵文字・招待リンク）の変更
@@ -99,7 +112,10 @@ export const LOG_PRESETS = {
     "guild_role_delete",
     "guild_role_update",
     "emoji_create",
+    "emoji_update",
     "emoji_delete",
+    "sticker_create",
+    "sticker_delete",
     "invite_create",
     "invite_delete",
   ],
@@ -114,9 +130,9 @@ export const LOG_PRESET_LABELS: Record<LogPreset, string> = {
   members: "メンバー（参加・退出・ロール変更）",
   moderation: "モデレーション（BAN・BAN解除・ロール変更）",
   channels: "チャンネル（作成・更新・削除・スレッド）",
-  server: "サーバー（ロール・絵文字・招待リンク）",
+  server: "サーバー（ロール・絵文字・スタンプ・招待リンク）",
   voice: "VC（参加・退出・移動・状態）",
-  all: "全部（全21種別）",
+  all: "全部（全25種別）",
 };
 
 // 📌 文字列がプリセット名かどうか

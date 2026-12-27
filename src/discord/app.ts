@@ -54,6 +54,8 @@ export function createClient(deps: AppDeps): {
     intents.push(GatewayIntentBits.MessageContent);
   }
   const client = new Client({
+    // 🔕 ログ本文・名前の中のメンションで通知を鳴らさない
+    allowedMentions: { parse: [] },
     intents,
     partials: [Partials.Message, Partials.Channel, Partials.GuildMember, Partials.User],
   });

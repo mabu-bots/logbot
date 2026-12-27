@@ -12,7 +12,8 @@ import {
 
 // 📌 Fixture extracted from the production copy by compiling it and
 // serializing its command builders and log-type catalogs. Updated in
-// #5 when the log-type catalog grew from 12 to 21 types.
+// #5 when the log-type catalog grew from 12 to 21 types, and in the
+// 2026-12-27 log review when it grew to 25 types.
 interface Fixture {
   commands: Array<Record<string, unknown>>;
   logTypes: string[];
@@ -38,7 +39,7 @@ test("slash command definitions match the production fixture exactly", () => {
 
 test("log type catalog matches the production fixture", () => {
   assert.deepEqual([...LOG_TYPES], fixture.logTypes);
-  assert.equal(LOG_TYPES.length, 21);
+  assert.equal(LOG_TYPES.length, 25);
   assert.deepEqual(LOG_TYPE_LABELS, fixture.labels);
   assert.deepEqual(LOG_TYPE_EMOJIS, fixture.emojis);
   assert.deepEqual(LOG_TYPE_COLORS, fixture.colors);

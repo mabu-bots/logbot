@@ -1,27 +1,21 @@
 import type { Client } from "discord.js";
 import type { LogSender } from "../sendLog.js";
-import { diffRoles, mentionRoles, userLabel } from "./helpers.js";
+import { diffRoles, roleLabels, userLabel } from "./helpers.js";
 
 export function registerMemberEvents(client: Client, sender: LogSender): void {
   // 👤 2.2 メンバー
 
   // 👋 メンバー参加ログ
   client.on("guildMemberAdd", async (member) => {
-    if (member.user.bot) return;
-    await sender.send(
-      member.guild.id,
-      "member_join",
-      [
-        { name: "ユーザー", value: userLabel(member.user), inline: true },
-        { name: "ユーザーID", value: `\`${member.id}\``, inline: true },
-        {
-          name: "アカウント作成日",
-          value: `<t:${Math.floor(member.user.createdTimestamp / 1000)}:R>`,
-          inline: true,
-        },
-      ],
-      `参加: ${member.user.username}`,
-    );
+    await sender.send(member.guild.id, "member_join", [
+      { name: "ユーザー", value: userLabel(member.user), inline: true },
+      { name: "ユーザーID", value: `\`${member.id}\``, inline: true },
+      {
+        name: "アカウント作成日",
+        value: `<t:${Math.floor(member.user.createdTimestamp / 1000)}:R>`,
+        inline: true,
+      },
+    ]);
   });
 
   // 🚪 メンバー退出ログ
@@ -29,16 +23,10 @@ export function registerMemberEvents(client: Client, sender: LogSender): void {
     // ⚠️ キャッシュに無いまま退出したメンバーは partial になりうる。
     // ユーザー情報が部分的なため、ハンドラ内で例外を起こさないよう
     // 全てのアクセスをガードする。
-    if (member.user?.bot) return;
-    await sender.send(
-      member.guild.id,
-      "member_leave",
-      [
-        { name: "ユーザー", value: userLabel(member.user), inline: true },
-        { name: "ユーザーID", value: `\`${member.id}\``, inline: true },
-      ],
-      `退出: ${member.user?.username ?? "不明"}`,
-    );
+    await sender.send(member.guild.id, "member_leave", [
+      { name: "ユーザー", value: userLabel(member.user), inline: true },
+      { name: "ユーザーID", value: `\`${member.id}\``, inline: true },
+    ]);
   });
 
   // 🎭 ロール・ニックネーム変更ログ
@@ -54,26 +42,41 @@ export function registerMemberEvents(client: Client, sender: LogSender): void {
       [...newMember.roles.cache.keys()],
     );
     const nickChanged = oldMember.nickname !== newMember.nickname;
-    if (!added.length && !removed.length && !nickChanged) return;
+    const oldTimeout = oldMember.communicationDisabledUntilTimestamp ?? null;
+    const newTimeout = newMember.communicationDisabledUntilTimestamp ?? null;
+    const timeoutChanged = oldTimeout !== newTimeout;
+    if (!added.length && !removed.length && !nickChanged && !timeoutChanged) return;
+    const roleNames = new Map(
+      [...(newMember.guild.roles?.cache.values() ?? [])].map((role) => [role.id, role.name]),
+    );
     // 📝 実際に変わったロール項目だけ表示する。ニックネームのみの変更で
     // 「なし」が2つ並ぶノイズを出さないため。
     const fields = [{ name: "ユーザー", value: userLabel(newMember.user), inline: true }];
     if (added.length)
       fields.push({
         name: "追加ロール",
-        value: mentionRoles(added),
+        value: roleLabels(added, roleNames),
         inline: false,
       });
     if (removed.length)
       fields.push({
         name: "削除ロール",
-        value: mentionRoles(removed),
+        value: roleLabels(removed, roleNames),
         inline: false,
       });
     if (nickChanged) {
       fields.push({
         name: "ニックネーム",
         value: `${oldMember.nickname ?? "なし"} → ${newMember.nickname ?? "なし"}`,
+        inline: false,
+      });
+    }
+    if (timeoutChanged) {
+      fields.push({
+        name: "タイムアウト",
+        value: newTimeout
+          ? `<t:${Math.floor(newTimeout / 1000)}:F>（<t:${Math.floor(newTimeout / 1000)}:R>）まで`
+          : "解除されました",
         inline: false,
       });
     }
