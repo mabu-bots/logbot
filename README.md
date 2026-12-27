@@ -234,6 +234,10 @@ Layer dependency direction is enforced by `scripts/check-boundaries.mjs`.
 
 - pm2: `deploy/ecosystem.config.cjs`
 - systemd: `deploy/logbot.service` (edit paths for your environment)
+- Docker: a `Dockerfile` (node:24-slim, multi-stage, non-root) and
+  [compose.example.yaml](compose.example.yaml) are provided. Secrets are
+  passed via `env_file` (never baked into the image), `data/` is
+  bind-mounted to keep the SQLite database, and no ports are published
 
 Node.js 24 or later is required (for `node:sqlite`).
 

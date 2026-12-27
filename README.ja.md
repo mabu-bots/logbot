@@ -172,6 +172,10 @@ docs/parity.md        旧実装とのパリティ確認表
 
 - pm2: `deploy/ecosystem.config.cjs`
 - systemd: `deploy/logbot.service`（パスは環境に合わせて編集）
+- Docker: `Dockerfile`（node:24-slim、マルチステージ、非 root 実行）と
+  [compose.example.yaml](compose.example.yaml) を用意しています。秘密値は
+  イメージへ焼かず `env_file` で渡し、`data/` をバインドマウントして
+  SQLite データベースを保持します。ポート公開はありません
 
 Node.js 24 以上が必要です（`node:sqlite` を使うため）。
 

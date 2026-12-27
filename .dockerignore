@@ -1,0 +1,15 @@
+# 🔐 秘密値・データ・生成物をビルドコンテキストへ入れない
+.git
+node_modules
+dist
+data
+.env
+.env.*
+!.env.example
+*.log
+*.md
+docs
+deploy
+scripts
+.github
+coverage
