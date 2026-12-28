@@ -201,7 +201,10 @@ test("messageDelete lists attachments with name, size and link", async (t) => {
     ]),
   } as never);
   assert.equal(sent.length, 1);
-  assert.match(fieldValue(sent, "添付ファイル") ?? "", /photo\.png（2\.0 KB）/);
+  assert.match(
+    fieldValue(sent, "添付ファイル") ?? "",
+    /\[photo\.png\]\(https:\/\/example\.invalid\/photo\.png\)（2\.0 KB）/,
+  );
   assert.match(fieldValue(sent, "添付ファイル") ?? "", /example\.invalid\/photo\.png/);
 });
 

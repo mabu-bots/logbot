@@ -141,8 +141,10 @@ export function attachmentList(
   if (!includeDetails) return `${items.length}件（内容は記録されていません）`;
   const lines = items.slice(0, 10).map((item) => {
     const name = (item.name ?? "ファイル").replace(/[[\]()<>`]/g, "");
-    const label = `${name}（${formatBytes(item.size)}）`;
-    return item.url ? `- [${label}](${item.url})` : `- ${label}`;
+    // 📎 リンクにするのはファイル名だけ。サイズ等の補足は
+    // リンク外の平文にして、補足までリンクに見えないようにする
+    const size = `（${formatBytes(item.size)}）`;
+    return item.url ? `- [${name}](${item.url})${size}` : `- ${name}${size}`;
   });
   if (items.length > 10) lines.push(`…ほか${items.length - 10}件`);
   return lines.join("\n");
