@@ -34,6 +34,15 @@ test("attachmentList caps the list at ten entries", () => {
   assert.doesNotMatch(value, /f10\.txt/);
 });
 
+// 🧪 リンク範囲はファイル名だけで、サイズ補足はリンク外の平文
+test("attachmentList keeps the size note outside the link", () => {
+  const value = attachmentList(
+    [{ id: "a1", name: "photo.png", url: "https://example.invalid/photo.png", size: 2048 }],
+    true,
+  );
+  assert.equal(value, "- [photo.png](https://example.invalid/photo.png)（2.0 KB）");
+});
+
 test("attachmentsChanged compares by id regardless of order", () => {
   assert.equal(attachmentsChanged([{ id: "a" }, { id: "b" }], [{ id: "b" }, { id: "a" }]), false);
   assert.equal(attachmentsChanged([{ id: "a" }], [{ id: "b" }]), true);
