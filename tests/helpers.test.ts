@@ -10,9 +10,17 @@ import {
   permissionDiffLines,
   roleDiffLines,
   roleLabels,
+  userLabel,
 } from "../src/discord/events/helpers.js";
 
 // 🧪 テスト: 表示ヘルパー（添付一覧・ロール差分）
+
+// 🧪 ユーザー表示はメンション未解決でも名前が分かる平文併記
+test("userLabel shows the plain username beside the mention", () => {
+  assert.equal(userLabel({ id: "123", username: "taro" }), "taro (<@123>)");
+  assert.equal(userLabel({ id: "123", username: "botkun", bot: true }), "botkun（Bot） (<@123>)");
+  assert.equal(userLabel(null), "不明");
+});
 
 test("attachmentList hides names and URLs when content recording is off", () => {
   const value = attachmentList(
