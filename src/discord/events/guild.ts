@@ -1,6 +1,6 @@
 import type { Client } from "discord.js";
 import type { LogSender } from "../sendLog.js";
-import { maskInviteCode, roleDiffLines, userLabel } from "./helpers.js";
+import { channelLabel, maskInviteCode, roleDiffLines, roleLabel, userLabel } from "./helpers.js";
 
 // 📌 サーバー構成の変更ログ（ロール・スレッド・招待リンク・絵文字）
 // 📝 #5 の優先順位判断で、通知量が少なく追加権限も要らないものから
@@ -11,8 +11,7 @@ export function registerGuildEvents(client: Client, sender: LogSender): void {
   // 🎭 ロール作成ログ
   client.on("roleCreate", async (role) => {
     await sender.send(role.guild.id, "guild_role_create", [
-      { name: "ロール", value: `<@&${role.id}>`, inline: true },
-      { name: "名前", value: role.name, inline: true },
+      { name: "ロール", value: roleLabel(role.name), inline: true },
       { name: "ロールID", value: `\`${role.id}\``, inline: true },
     ]);
   });
@@ -46,7 +45,7 @@ export function registerGuildEvents(client: Client, sender: LogSender): void {
     );
     if (!lines.length) return;
     await sender.send(newRole.guild.id, "guild_role_update", [
-      { name: "ロール", value: `<@&${newRole.id}>`, inline: true },
+      { name: "ロール", value: roleLabel(newRole.name), inline: true },
       { name: "変更", value: lines.join("\n") },
     ]);
   });
@@ -56,10 +55,19 @@ export function registerGuildEvents(client: Client, sender: LogSender): void {
   client.on("threadCreate", async (thread, newlyCreated) => {
     if (!newlyCreated) return;
     await sender.send(thread.guildId, "thread_create", [
-      { name: "スレッド", value: `<#${thread.id}>`, inline: true },
-      { name: "名前", value: thread.name, inline: true },
+      {
+        name: "スレッド",
+        value: channelLabel(thread.guildId, thread.id, thread.name),
+        inline: true,
+      },
       ...(thread.parentId
-        ? [{ name: "親チャンネル", value: `<#${thread.parentId}>`, inline: true }]
+        ? [
+            {
+              name: "親チャンネル",
+              value: channelLabel(thread.guildId, thread.parentId, thread.parent?.name),
+              inline: true,
+            },
+          ]
         : []),
     ]);
   });
@@ -70,8 +78,37 @@ export function registerGuildEvents(client: Client, sender: LogSender): void {
       { name: "名前", value: thread.name, inline: true },
       { name: "スレッドID", value: `\`${thread.id}\``, inline: true },
       ...(thread.parentId
-        ? [{ name: "親チャンネル", value: `<#${thread.parentId}>`, inline: true }]
+        ? [
+            {
+              name: "親チャンネル",
+              value: channelLabel(thread.guildId, thread.parentId, thread.parent?.name),
+              inline: true,
+            },
+          ]
         : []),
+    ]);
+  });
+
+  // 🧵 スレッド更新ログ（名前・アーカイブ・ロックの差分のみ）
+  client.on("threadUpdate", async (oldThread, newThread) => {
+    const lines: string[] = [];
+    if (oldThread.name !== newThread.name) {
+      lines.push(`名前: ${oldThread.name} → ${newThread.name}`);
+    }
+    if (oldThread.archived !== newThread.archived) {
+      lines.push(newThread.archived ? "アーカイブしました" : "アーカイブを解除しました");
+    }
+    if (oldThread.locked !== newThread.locked) {
+      lines.push(newThread.locked ? "ロックしました" : "ロックを解除しました");
+    }
+    if (!lines.length) return;
+    await sender.send(newThread.guildId, "thread_update", [
+      {
+        name: "スレッド",
+        value: channelLabel(newThread.guildId, newThread.id, newThread.name),
+        inline: true,
+      },
+      { name: "変更", value: lines.join("\n") },
     ]);
   });
 
@@ -86,7 +123,13 @@ export function registerGuildEvents(client: Client, sender: LogSender): void {
       },
       {
         name: "招待先",
-        value: invite.channelId ? `<#${invite.channelId}>` : "不明",
+        value: invite.channelId
+          ? channelLabel(
+              invite.guild.id,
+              invite.channelId,
+              (client.channels.cache.get(invite.channelId) as { name?: string } | undefined)?.name,
+            )
+          : "不明",
         inline: true,
       },
       { name: "コード", value: `\`${maskInviteCode(invite.code)}\``, inline: true },
@@ -113,7 +156,13 @@ export function registerGuildEvents(client: Client, sender: LogSender): void {
       { name: "コード", value: `\`${maskInviteCode(invite.code)}\``, inline: true },
       {
         name: "招待先",
-        value: invite.channelId ? `<#${invite.channelId}>` : "不明",
+        value: invite.channelId
+          ? channelLabel(
+              invite.guild.id,
+              invite.channelId,
+              (client.channels.cache.get(invite.channelId) as { name?: string } | undefined)?.name,
+            )
+          : "不明",
         inline: true,
       },
     ]);
@@ -128,11 +177,42 @@ export function registerGuildEvents(client: Client, sender: LogSender): void {
     ]);
   });
 
+  // 😀 絵文字更新ログ（名前変更のみ）
+  client.on("emojiUpdate", async (oldEmoji, newEmoji) => {
+    if (oldEmoji.name === newEmoji.name) return;
+    await sender.send(newEmoji.guild.id, "emoji_update", [
+      { name: "絵文字", value: newEmoji.toString(), inline: true },
+      {
+        name: "名前",
+        value: `${oldEmoji.name ?? "不明"} → ${newEmoji.name ?? "不明"}`,
+        inline: true,
+      },
+    ]);
+  });
+
   // 😀 絵文字削除ログ（削除後は絵文字自体が表示できないため名前とID）
   client.on("emojiDelete", async (emoji) => {
     await sender.send(emoji.guild.id, "emoji_delete", [
       { name: "名前", value: emoji.name ?? "不明", inline: true },
       { name: "絵文字ID", value: `\`${emoji.id}\``, inline: true },
+    ]);
+  });
+
+  // 🏷️ スタンプ作成ログ
+  client.on("stickerCreate", async (sticker) => {
+    if (!sticker.guildId) return;
+    await sender.send(sticker.guildId, "sticker_create", [
+      { name: "スタンプ", value: sticker.name, inline: true },
+      { name: "スタンプID", value: `\`${sticker.id}\``, inline: true },
+    ]);
+  });
+
+  // 🏷️ スタンプ削除ログ
+  client.on("stickerDelete", async (sticker) => {
+    if (!sticker.guildId) return;
+    await sender.send(sticker.guildId, "sticker_delete", [
+      { name: "名前", value: sticker.name, inline: true },
+      { name: "スタンプID", value: `\`${sticker.id}\``, inline: true },
     ]);
   });
 }

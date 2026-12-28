@@ -27,7 +27,7 @@
                   "value": "member_leave"
                 },
                 {
-                  "name": "ロール変更",
+                  "name": "ロール・ニックネーム・タイムアウト変更",
                   "value": "role_update"
                 },
                 {
@@ -93,6 +93,22 @@
                 {
                   "name": "絵文字削除",
                   "value": "emoji_delete"
+                },
+                {
+                  "name": "スレッド更新",
+                  "value": "thread_update"
+                },
+                {
+                  "name": "絵文字更新",
+                  "value": "emoji_update"
+                },
+                {
+                  "name": "スタンプ作成",
+                  "value": "sticker_create"
+                },
+                {
+                  "name": "スタンプ削除",
+                  "value": "sticker_delete"
                 }
               ],
               "name": "event",
@@ -135,7 +151,7 @@
                   "value": "member_leave"
                 },
                 {
-                  "name": "ロール変更",
+                  "name": "ロール・ニックネーム・タイムアウト変更",
                   "value": "role_update"
                 },
                 {
@@ -201,6 +217,22 @@
                 {
                   "name": "絵文字削除",
                   "value": "emoji_delete"
+                },
+                {
+                  "name": "スレッド更新",
+                  "value": "thread_update"
+                },
+                {
+                  "name": "絵文字更新",
+                  "value": "emoji_update"
+                },
+                {
+                  "name": "スタンプ作成",
+                  "value": "sticker_create"
+                },
+                {
+                  "name": "スタンプ削除",
+                  "value": "sticker_delete"
                 }
               ],
               "name": "event",
@@ -234,7 +266,7 @@
                   "value": "channels"
                 },
                 {
-                  "name": "サーバー（ロール・絵文字・招待リンク）",
+                  "name": "サーバー（ロール・絵文字・スタンプ・招待リンク）",
                   "value": "server"
                 },
                 {
@@ -242,7 +274,7 @@
                   "value": "voice"
                 },
                 {
-                  "name": "全部（全21種別）",
+                  "name": "全部（全25種別）",
                   "value": "all"
                 }
               ],
@@ -389,14 +421,18 @@
     "invite_create",
     "invite_delete",
     "emoji_create",
-    "emoji_delete"
+    "emoji_delete",
+    "thread_update",
+    "emoji_update",
+    "sticker_create",
+    "sticker_delete"
   ],
   "labels": {
     "message_edit": "メッセージ編集",
     "message_delete": "メッセージ削除",
     "member_join": "メンバー参加",
     "member_leave": "メンバー退出",
-    "role_update": "ロール変更",
+    "role_update": "ロール・ニックネーム・タイムアウト変更",
     "channel_create": "チャンネル作成",
     "channel_update": "チャンネル更新",
     "channel_delete": "チャンネル削除",
@@ -412,7 +448,11 @@
     "invite_create": "招待リンク作成",
     "invite_delete": "招待リンク削除",
     "emoji_create": "絵文字作成",
-    "emoji_delete": "絵文字削除"
+    "emoji_delete": "絵文字削除",
+    "thread_update": "スレッド更新",
+    "emoji_update": "絵文字更新",
+    "sticker_create": "スタンプ作成",
+    "sticker_delete": "スタンプ削除"
   },
   "emojis": {
     "message_edit": "✏️",
@@ -435,7 +475,11 @@
     "invite_create": "🔗",
     "invite_delete": "🔗",
     "emoji_create": "😀",
-    "emoji_delete": "😀"
+    "emoji_delete": "😀",
+    "thread_update": "🧵",
+    "emoji_update": "😀",
+    "sticker_create": "🏷️",
+    "sticker_delete": "🏷️"
   },
   "colors": {
     "message_edit": 16705372,
@@ -458,6 +502,10 @@
     "invite_create": 5793266,
     "invite_delete": 9807270,
     "emoji_create": 5763719,
-    "emoji_delete": 15548997
+    "emoji_delete": 15548997,
+    "thread_update": 16705372,
+    "emoji_update": 16705372,
+    "sticker_create": 5763719,
+    "sticker_delete": 15548997
   }
 }

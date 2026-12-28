@@ -27,6 +27,11 @@ export const LOG_TYPES = [
   "invite_delete",
   "emoji_create",
   "emoji_delete",
+  // 📌 2026-12-27 ログ見直しで追加（通知先未設定なら送信されない）
+  "thread_update",
+  "emoji_update",
+  "sticker_create",
+  "sticker_delete",
 ] as const;
 
 export type LogType = (typeof LOG_TYPES)[number];

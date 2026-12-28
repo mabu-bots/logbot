@@ -17,24 +17,16 @@ export function registerBanEvents(client: Client, sender: LogSender): void {
       .fetchAuditLogs({ type: AuditLogEvent.MemberBanAdd, limit: 5 })
       .then((logs) => logs.entries.find((entry) => entry.target?.id === ban.user.id)?.reason ?? "")
       .catch(() => "");
-    await sender.send(
-      ban.guild.id,
-      "member_ban",
-      [
-        { name: "ユーザー", value: userLabel(ban.user), inline: true },
-        { name: "理由", value: reason || "—" },
-      ],
-      `BAN: ${ban.user.username}`,
-    );
+    await sender.send(ban.guild.id, "member_ban", [
+      { name: "ユーザー", value: userLabel(ban.user), inline: true },
+      { name: "理由", value: reason || "—" },
+    ]);
   });
 
   // 🔓 メンバー BAN 解除ログ
   client.on("guildBanRemove", async (ban) => {
-    await sender.send(
-      ban.guild.id,
-      "member_unban",
-      [{ name: "ユーザー", value: userLabel(ban.user), inline: true }],
-      `BAN解除: ${ban.user.username}`,
-    );
+    await sender.send(ban.guild.id, "member_unban", [
+      { name: "ユーザー", value: userLabel(ban.user), inline: true },
+    ]);
   });
 }

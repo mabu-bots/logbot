@@ -5,7 +5,7 @@ import {
   type VoiceSessionTracker,
 } from "../../domain/voiceSessions.js";
 import type { LogSender } from "../sendLog.js";
-import { userLabel } from "./helpers.js";
+import { channelLabel, userLabel } from "./helpers.js";
 
 export function registerVoiceEvents(
   client: Client,
@@ -21,6 +21,12 @@ export function registerVoiceEvents(
     if (!member || member.user.bot) return;
     const oldChannelId = oldState.channelId;
     const newChannelId = newState.channelId;
+    const oldLabel = oldChannelId
+      ? channelLabel(guildId, oldChannelId, oldState.channel?.name)
+      : "—";
+    const newLabel = newChannelId
+      ? channelLabel(guildId, newChannelId, newState.channel?.name)
+      : "—";
 
     // 🎙️ VC 参加・退出・移動
     // 📝 通話時間は記録した参加時刻から測る（保存済みのため再起動でもリセットされない）。
@@ -30,35 +36,31 @@ export function registerVoiceEvents(
       if (!oldChannelId && newChannelId) {
         const session = tracker?.start(guildId, member.id, newChannelId, now);
         const channelCall = tracker?.channelJoin(guildId, newChannelId, member.id, now);
-        await sender.send(
-          guildId,
-          "voice",
-          [
-            { name: "ユーザー", value: userLabel(member.user), inline: true },
-            { name: "チャンネル", value: `<#${newChannelId}>`, inline: true },
-            ...(session
-              ? [
-                  {
-                    name: "参加時刻",
-                    value: discordTimestamp(session.joinedAtMs),
-                    inline: true,
-                  },
-                ]
-              : []),
-            ...(channelCall && tracker
-              ? [
-                  {
-                    name: "チャンネル通話時間",
-                    value: channelCall.isNew
-                      ? "通話開始（0秒）"
-                      : `${formatDuration(tracker.channelElapsed(channelCall.session, now))}（継続中）`,
-                    inline: true,
-                  },
-                ]
-              : []),
-          ],
-          `VC参加: ${member.user.username} → <#${newChannelId}>`,
-        );
+        await sender.send(guildId, "voice", [
+          { name: "ユーザー", value: userLabel(member.user), inline: true },
+          { name: "動作", value: "参加", inline: true },
+          { name: "チャンネル", value: newLabel, inline: true },
+          ...(session
+            ? [
+                {
+                  name: "参加時刻",
+                  value: discordTimestamp(session.joinedAtMs),
+                  inline: true,
+                },
+              ]
+            : []),
+          ...(channelCall && tracker
+            ? [
+                {
+                  name: "チャンネル通話時間",
+                  value: channelCall.isNew
+                    ? "通話開始（0秒）"
+                    : `${formatDuration(tracker.channelElapsed(channelCall.session, now))}（継続中）`,
+                  inline: true,
+                },
+              ]
+            : []),
+        ]);
         return;
       }
       if (oldChannelId && !newChannelId) {
@@ -66,9 +68,9 @@ export function registerVoiceEvents(
         const channelLeft = tracker?.channelLeave(guildId, oldChannelId, member.id, now);
         const fields = [
           { name: "ユーザー", value: userLabel(member.user), inline: true },
-          { name: "チャンネル", value: `<#${oldChannelId}>`, inline: true },
+          { name: "動作", value: "退出", inline: true },
+          { name: "チャンネル", value: oldLabel, inline: true },
         ];
-        let description = `VC退出: ${member.user.username} ← <#${oldChannelId}>`;
         if (ended) {
           fields.push(
             {
@@ -82,7 +84,6 @@ export function registerVoiceEvents(
               inline: true,
             },
           );
-          description += `（通話時間 ${formatDuration(ended.durationMs)}）`;
           if (ended.session.estimated) {
             fields.push({
               name: "注意",
@@ -103,7 +104,6 @@ export function registerVoiceEvents(
             value: `${formatDuration(channelLeft.ended.durationMs)}（通話終了）`,
             inline: true,
           });
-          description += `（チャンネル通話 ${formatDuration(channelLeft.ended.durationMs)}で終了）`;
         } else if (
           channelLeft?.elapsedMs !== null &&
           channelLeft?.elapsedMs !== undefined &&
@@ -115,7 +115,7 @@ export function registerVoiceEvents(
             inline: true,
           });
         }
-        await sender.send(guildId, "voice", fields, description);
+        await sender.send(guildId, "voice", fields);
         return;
       }
       // 🎙️ 移動：元の参加時刻を維持し、これまでの経過時間を表示する
@@ -123,47 +123,44 @@ export function registerVoiceEvents(
       const moved = tracker?.move(guildId, member.id, newChannelId!, now);
       const oldChannelLeft = tracker?.channelLeave(guildId, oldChannelId!, member.id, now);
       const newChannelCall = tracker?.channelJoin(guildId, newChannelId!, member.id, now);
-      await sender.send(
-        guildId,
-        "voice",
-        [
-          { name: "ユーザー", value: userLabel(member.user), inline: true },
-          { name: "チャンネル", value: `<#${newChannelId!}>`, inline: true },
-          ...(moved && tracker
-            ? [
-                {
-                  name: "経過時間",
-                  value: formatDuration(tracker.elapsed(moved, now)),
-                  inline: true,
-                },
-              ]
-            : []),
-          // 📞 この移動で旧チャンネルが空になった場合、その通話はここで終了する。
-          // 旧コードではこの結果を捨てていたため、旧チャンネルの合計通話時間が
-          // どのログにも出なかった。
-          ...(oldChannelLeft?.ended
-            ? [
-                {
-                  name: "チャンネル通話時間",
-                  value: `<#${oldChannelId}> ${formatDuration(oldChannelLeft.ended.durationMs)}（通話終了）`,
-                  inline: true,
-                },
-              ]
-            : []),
-          ...(newChannelCall && tracker
-            ? [
-                {
-                  name: "チャンネル通話時間",
-                  value: newChannelCall.isNew
-                    ? "通話開始（0秒）"
-                    : `${formatDuration(tracker.channelElapsed(newChannelCall.session, now))}（継続中）`,
-                  inline: true,
-                },
-              ]
-            : []),
-        ],
-        `VC移動: ${member.user.username} <#${oldChannelId}> → <#${newChannelId}>`,
-      );
+      await sender.send(guildId, "voice", [
+        { name: "ユーザー", value: userLabel(member.user), inline: true },
+        { name: "動作", value: "移動", inline: true },
+        { name: "移動先", value: newLabel, inline: true },
+        { name: "移動元", value: oldLabel, inline: true },
+        ...(moved && tracker
+          ? [
+              {
+                name: "経過時間",
+                value: formatDuration(tracker.elapsed(moved, now)),
+                inline: true,
+              },
+            ]
+          : []),
+        // 📞 この移動で旧チャンネルが空になった場合、その通話はここで終了する。
+        // 旧コードではこの結果を捨てていたため、旧チャンネルの合計通話時間が
+        // どのログにも出なかった。
+        ...(oldChannelLeft?.ended
+          ? [
+              {
+                name: "チャンネル通話時間",
+                value: `${oldLabel} ${formatDuration(oldChannelLeft.ended.durationMs)}（通話終了）`,
+                inline: true,
+              },
+            ]
+          : []),
+        ...(newChannelCall && tracker
+          ? [
+              {
+                name: "チャンネル通話時間",
+                value: newChannelCall.isNew
+                  ? "通話開始（0秒）"
+                  : `${formatDuration(tracker.channelElapsed(newChannelCall.session, now))}（継続中）`,
+                inline: true,
+              },
+            ]
+          : []),
+      ]);
       return;
     }
 
@@ -188,7 +185,7 @@ export function registerVoiceEvents(
       { name: "ユーザー", value: userLabel(member.user), inline: true },
       {
         name: "チャンネル",
-        value: newChannelId ? `<#${newChannelId}>` : "—",
+        value: newLabel,
         inline: true,
       },
       { name: "変更", value: changes.join("\n") },

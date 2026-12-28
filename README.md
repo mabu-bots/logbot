@@ -49,7 +49,7 @@ the log channels.
 
 ## Features
 
-### Log types (21)
+### Log types (25)
 
 Notifications are embeds: the title carries a per-type emoji, the footer is
 `🔍 ログボット`, and the header shows the server name.
@@ -60,9 +60,9 @@ Notifications are embeds: the title carries a per-type emoji, the footer is
 | 🗑️    | `message_delete` | Message deleted / bulk deleted, with attachment list or count (body/file names only when opted in)    |
 | 👋    | `member_join`    | Member joined                                               |
 | 🚪    | `member_leave`   | Member left                                                 |
-| 🎭    | `role_update`    | Role change (added/removed diff only) / nickname change                               |
+| 🎭    | `role_update`    | Role change (added/removed diff only) / nickname / timeout change                               |
 | ➕    | `channel_create` | Channel created                                             |
-| 🔧    | `channel_update` | Channel updated (rename)                                    |
+| 🔧    | `channel_update` | Channel updated (name/topic/settings/permission-overwrite diffs)                                    |
 | ➖    | `channel_delete` | Channel deleted                                             |
 | 🎙️    | `voice`          | Voice join/leave/move (with session duration)               |
 | 🔇    | `voice_state`    | Voice mute/deafen/stream/video                              |
@@ -77,6 +77,12 @@ Notifications are embeds: the title carries a per-type emoji, the footer is
 | 🔗    | `invite_delete`  | Invite deleted (code masked)                            |
 | 😀    | `emoji_create`   | Emoji created                                           |
 | 😀    | `emoji_delete`   | Emoji deleted                                           |
+| 🧵    | `thread_update`  | Thread renamed/archived/locked                          |
+| 😀    | `emoji_update`   | Emoji renamed                                           |
+| 🏷️    | `sticker_create` | Sticker created                                         |
+| 🏷️    | `sticker_delete` | Sticker deleted                                         |
+
+Channels are shown as plain names with URL links instead of mentions (so private channels stay identifiable to moderators), roles as plain names, and permission changes as Japanese permission-name diffs. Deleted attachments are re-attached for preservation when body recording is on (8 MB total). Setting a log destination that everyone can see shows a warning.
 
 Voice logs (`voice`) and state changes (`voice_state`) are separate types,
 so you can, for example, send joins/leaves to one channel and mute events

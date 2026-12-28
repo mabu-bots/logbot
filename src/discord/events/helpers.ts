@@ -1,11 +1,96 @@
-import { ChannelType } from "discord.js";
+import { ChannelType, PermissionFlagsBits } from "discord.js";
 
 // 🎨 1. 表示ヘルパー
 
 // 👤 ユーザー表示名（メンション付き）を作る
 export function userLabel(user?: { id: string; username?: string; bot?: boolean } | null): string {
   if (!user) return "不明";
-  return `${user.username ?? user.id} (<@${user.id}>)`;
+  return `${user.username ?? user.id}${user.bot ? "（Bot）" : ""} (<@${user.id}>)`;
+}
+
+// 💬 チャンネル表示（平文名＋URLリンク）
+// 📝 <#ID> メンションは、ログ閲覧者がそのチャンネルを見られないと
+// 「#不明」等になって名前が分からない。平文名なら非公開チャンネルでも
+// 運営が特定でき、リンクから直接開ける（権限が無ければ開けないだけ）
+export function channelLabel(guildId: string, channelId: string, name?: string | null): string {
+  const label = name ? `#${name.replace(/[\[\]()<>`]/g, "")}` : "チャンネル";
+  return `[${label}](https://discord.com/channels/${guildId}/${channelId})`;
+}
+
+// 🎭 ロール表示（平文名。メンションは通知・色に依存するため使わない）
+export function roleLabel(name?: string | null, id?: string): string {
+  if (name) return `@${name}`;
+  return id ? `ロール（ID: \`${id}\`）` : "ロール";
+}
+
+// 🔐 権限名の日本語表記
+export const PERMISSION_LABELS: ReadonlyArray<readonly [bigint, string]> = [
+  [PermissionFlagsBits.CreateInstantInvite, "招待リンクを作成"],
+  [PermissionFlagsBits.KickMembers, "メンバーをキック"],
+  [PermissionFlagsBits.BanMembers, "メンバーをBAN"],
+  [PermissionFlagsBits.Administrator, "管理者"],
+  [PermissionFlagsBits.ManageChannels, "チャンネルの管理"],
+  [PermissionFlagsBits.ManageGuild, "サーバーの管理"],
+  [PermissionFlagsBits.AddReactions, "リアクションの追加"],
+  [PermissionFlagsBits.ViewAuditLog, "監査ログの表示"],
+  [PermissionFlagsBits.PrioritySpeaker, "優先スピーカー"],
+  [PermissionFlagsBits.Stream, "配信"],
+  [PermissionFlagsBits.ViewChannel, "チャンネルを見る"],
+  [PermissionFlagsBits.SendMessages, "メッセージを送信"],
+  [PermissionFlagsBits.SendTTSMessages, "テキスト読み上げメッセージの送信"],
+  [PermissionFlagsBits.ManageMessages, "メッセージの管理"],
+  [PermissionFlagsBits.EmbedLinks, "埋め込みリンク"],
+  [PermissionFlagsBits.AttachFiles, "ファイルを添付"],
+  [PermissionFlagsBits.ReadMessageHistory, "メッセージ履歴を読む"],
+  [PermissionFlagsBits.MentionEveryone, "@everyone・@here・全ロールへのメンション"],
+  [PermissionFlagsBits.UseExternalEmojis, "外部の絵文字を使用"],
+  [PermissionFlagsBits.ViewGuildInsights, "サーバーインサイトの表示"],
+  [PermissionFlagsBits.Connect, "ボイスチャンネルへ接続"],
+  [PermissionFlagsBits.Speak, "発言"],
+  [PermissionFlagsBits.MuteMembers, "メンバーをミュート"],
+  [PermissionFlagsBits.DeafenMembers, "メンバーのスピーカーをミュート"],
+  [PermissionFlagsBits.MoveMembers, "メンバーを移動"],
+  [PermissionFlagsBits.UseVAD, "音声検出を使用"],
+  [PermissionFlagsBits.ChangeNickname, "ニックネームの変更"],
+  [PermissionFlagsBits.ManageNicknames, "ニックネームの管理"],
+  [PermissionFlagsBits.ManageRoles, "ロールの管理"],
+  [PermissionFlagsBits.ManageWebhooks, "Webhookの管理"],
+  [PermissionFlagsBits.ManageGuildExpressions, "絵文字・スタンプ・サウンドの管理"],
+  [PermissionFlagsBits.UseApplicationCommands, "アプリコマンドを使用"],
+  [PermissionFlagsBits.RequestToSpeak, "ステージでの発言リクエスト"],
+  [PermissionFlagsBits.ManageEvents, "イベントの管理"],
+  [PermissionFlagsBits.ManageThreads, "スレッドの管理"],
+  [PermissionFlagsBits.CreatePublicThreads, "公開スレッドの作成"],
+  [PermissionFlagsBits.CreatePrivateThreads, "プライベートスレッドの作成"],
+  [PermissionFlagsBits.UseExternalStickers, "外部のスタンプを使用"],
+  [PermissionFlagsBits.SendMessagesInThreads, "スレッドでメッセージを送信"],
+  [PermissionFlagsBits.UseEmbeddedActivities, "アクティビティを使用"],
+  [PermissionFlagsBits.ModerateMembers, "メンバーをタイムアウト"],
+  [PermissionFlagsBits.ViewCreatorMonetizationAnalytics, "収益化アナリティクスの表示"],
+  [PermissionFlagsBits.UseSoundboard, "サウンドボードを使用"],
+  [PermissionFlagsBits.CreateGuildExpressions, "絵文字・スタンプ・サウンドの作成"],
+  [PermissionFlagsBits.CreateEvents, "イベントの作成"],
+  [PermissionFlagsBits.UseExternalSounds, "外部のサウンドを使用"],
+  [PermissionFlagsBits.SendVoiceMessages, "ボイスメッセージの送信"],
+  [PermissionFlagsBits.SendPolls, "投票の送信"],
+  [PermissionFlagsBits.UseExternalApps, "外部アプリを使用"],
+  [PermissionFlagsBits.PinMessages, "メッセージをピン留め"],
+];
+
+// 🔐 権限ビット列の差分を日本語で列挙する
+export function permissionDiffLines(before: bigint, after: bigint): string[] {
+  const added = PERMISSION_LABELS.filter(([bit]) => !(before & bit) && after & bit).map(
+    ([, label]) => label,
+  );
+  const removed = PERMISSION_LABELS.filter(([bit]) => before & bit && !(after & bit)).map(
+    ([, label]) => label,
+  );
+  const lines: string[] = [];
+  if (added.length) lines.push(`権限を追加: ${added.join("、")}`);
+  if (removed.length) lines.push(`権限を削除: ${removed.join("、")}`);
+  // 📝 表に無い未知ビットだけが変わった場合も変更自体は伝える
+  if (!lines.length && before !== after) lines.push("権限が変更されました");
+  return lines;
 }
 
 // 🎭 ロールの増減を差分で求める
@@ -77,9 +162,9 @@ export function attachmentsChanged(
   );
 }
 
-// 🎭 ロール ID をメンション形式に変換する（空なら「なし」）
-export function mentionRoles(ids: string[]): string {
-  return ids.length ? ids.map((id) => `<@&${id}>`).join(", ") : "なし";
+// 🎭 ロール ID 一覧を平文名で表示する（名前が取れなければID）
+export function roleLabels(ids: string[], names?: ReadonlyMap<string, string>): string {
+  return ids.length ? ids.map((id) => roleLabel(names?.get(id), id)).join(", ") : "なし";
 }
 
 // 📁 チャンネル種別を日本語名に変換する（数値表示を避ける）
@@ -119,7 +204,7 @@ export interface RoleSnapshot {
   color: number;
   hoist: boolean;
   mentionable: boolean;
-  // 🔐 権限ビット列。変わったかどうかだけを示し、内訳は出さない
+  // 🔐 権限ビット列。差分を日本語の権限名で示す
   permissions: bigint;
 }
 
@@ -143,7 +228,7 @@ export function roleDiffLines(before: RoleSnapshot, after: RoleSnapshot): string
       `全員がメンション可能: ${before.mentionable ? "はい" : "いいえ"} → ${after.mentionable ? "はい" : "いいえ"}`,
     );
   }
-  if (before.permissions !== after.permissions) lines.push("権限が変更されました");
+  lines.push(...permissionDiffLines(before.permissions, after.permissions));
   return lines;
 }
 

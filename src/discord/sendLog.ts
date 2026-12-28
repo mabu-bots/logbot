@@ -1,4 +1,4 @@
-import { EmbedBuilder, type Client, type TextChannel } from "discord.js";
+import { AttachmentBuilder, EmbedBuilder, type Client, type TextChannel } from "discord.js";
 import {
   LOG_TYPE_COLORS,
   LOG_TYPE_EMOJIS,
@@ -51,6 +51,15 @@ const FIELD_EMOJIS: Record<string, string> = {
   使用上限: "🔢",
   絵文字: "😀",
   絵文字ID: "🆔",
+  スタンプ: "🏷️",
+  スタンプID: "🆔",
+  メッセージ: "🔗",
+  投稿者: "👤",
+  タイムアウト: "⏳",
+  注意: "⚠️",
+  動作: "🎙️",
+  移動先: "➡️",
+  移動元: "⬅️",
 };
 
 function fieldName(name: string): string {
@@ -77,6 +86,9 @@ export class LogSender {
     logType: LogType,
     fields: LogField[],
     description?: string,
+    // 📎 再添付するファイル（削除された添付の保全用。本文記録が有効な
+    // ときだけ呼び出し側が渡す）
+    files?: AttachmentBuilder[],
   ): Promise<void> {
     if (!isLogTypeEnabled(this.policy, logType)) return;
     const channelId = this.store.get(guildId, logType);
@@ -113,7 +125,12 @@ export class LogSender {
       });
     }
     const sent = await (channel as TextChannel)
-      .send({ embeds: [embed] })
+      .send({
+        embeds: [embed],
+        ...(files?.length ? { files } : {}),
+        // 🔕 ログ本文・名前の中のメンションで通知を鳴らさない
+        allowedMentions: { parse: [] },
+      })
       .catch((error: unknown) => {
         this.logger.warn(
           `[logbot] failed to send ${logType} log to channel ${channelId} in guild ${guildId}:`,
