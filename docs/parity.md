@@ -1,96 +1,50 @@
-# Parity checklist — logbot
+# パリティチェックリスト — logbot
 
-Baseline: the production copy (TypeScript implementation, v1.0.0,
-57 tests). Command definitions and the log-type catalog were
-extracted mechanically from that copy into
-`tests/fixtures/commands.json` and are compared exactly by
-`tests/parity.test.ts`. All 57 existing tests were ported (imports
-updated for the new layout; the events tests now opt into message
-content explicitly, and the watching tests drive a PresenceCycle
-object instead of a raw client) and pass, plus 13 new tests for
-config, privacy, retention, and parity.
+[English](parity.en.md) | [日本語](parity.md)
 
-## Slash commands (4)
+基準: 本番コピー（TypeScript実装、v1.0.0、57テスト）。コマンド定義とログ種別カタログはそのコピーから機械的に抽出して `tests/fixtures/commands.json` へ入れ、`tests/parity.test.ts` で正確に比較します。既存57テストはすべて移植し（新しい配置に合わせてインポートを更新。イベントテストはメッセージ本文へ明示的にオプトインし、watchingテストは生のクライアントではなくPresenceCycleオブジェクトを駆動）、通過しています。加えて、設定、プライバシー、保持期間、パリティに関する新規テストが13件あります。
 
-| Command | Shape | Verified by |
+## スラッシュコマンド（4件）
+
+| コマンド | 形 | 検証方法 |
 | --- | --- | --- |
-| `/log` | set/disable/list, Manage Guild default + runtime re-check, bot-permission warning on set | fixture exact match + ported handler tests |
-| `/watching` | set/show/reset, Manage Guild + guild-only, blank-text rejection | fixture exact match + ported handler tests |
-| `/vc` | list (public), time, set (Manage Guild, `time` option first) | fixture exact match |
-| `/ping` | none | fixture exact match |
+| `/log` | set/disable/list、Manage Guild既定＋実行時再確認、設定時のBot権限警告 | フィクスチャ完全一致＋移植したハンドラーテスト |
+| `/watching` | set/show/reset、Manage Guild＋ギルドのみ、空白文の拒否 | フィクスチャ完全一致＋移植したハンドラーテスト |
+| `/vc` | list（公開）、time、set（Manage Guild、`time` オプションが先） | フィクスチャ完全一致 |
+| `/ping` | なし | フィクスチャ完全一致 |
 
-Registration remains overwrite-sync only (`sync:commands` GET -> PUT
--> GET verify; `clear:commands` per-scope delete + verify). The bot
-never syncs on startup.
+登録は上書き同期のみのままです（`sync:commands` のGET -> PUT -> GET検証、`clear:commands` のスコープごと削除＋検証）。Botが起動時に同期することは決してありません。
 
-## Log types (12) and event guards
+## ログ種別（12件）とイベントガード
 
-Catalog (names, labels, emojis, colors) compared exactly against the
-fixture. Event handlers keep their guard conditions: partial old
-message/member skipped, bot authors skipped, identical-content edits
-skipped, bulk delete capped at 10 message IDs, channel rename only,
-voice join/leave/move vs voice_state split, BAN reason only from the
-audit entry matching the banned user (ported tests cover the
-regressions). Embed titles, field names/emojis, footer, guild author
-line, truncation limits (4000/1024, grapheme-safe) are unchanged.
+カタログ（名前、ラベル、絵文字、色）はフィクスチャと正確に比較します。イベントハンドラーはガード条件を保持します。部分的な旧メッセージ・メンバーはスキップ、Bot投稿者はスキップ、同一内容の編集はスキップ、一括削除はメッセージID 10件まで、チャンネル名変更のみ、ボイス参加・退出・移動とvoice_stateの分割、BAN理由はBANされたユーザーに一致する監査エントリからのみ（移植したテストが回帰をカバー）。埋め込みのタイトル、フィールド名・絵文字、フッター、ギルド投稿者行、切り詰め制限（4000/1024、書記素安全）は不変です。
 
-Privacy changes (intentional, safe defaults):
-- Message bodies are recorded only with `LOG_MESSAGE_CONTENT=true`;
-  otherwise edit/delete logs are metadata-only and the Message
-  Content intent is not requested. With the intent off, edits whose
-  content is unavailable remain suppressed by the existing
-  identical-content guard.
-- Server Members intent is opt-in
-  (`ENABLE_GUILD_MEMBERS_INTENT=true`); without it, member
-  join/leave/role logs do not fire.
-- `LOG_ENABLED_TYPES` allowlist and
-  `LOG_EXCLUDED_CHANNEL_IDS`/`LOG_EXCLUDED_USER_IDS` suppression.
-- Sent log messages are deleted after `LOG_RETENTION_DAYS`
-  (default 30; 0 = keep forever). Only messages sent and recorded by
-  this implementation are swept (hourly + at ready).
+プライバシーの変更（意図的、安全な既定値）:
 
-## Voice sessions
+- メッセージ本文は `LOG_MESSAGE_CONTENT=true` の場合にだけ記録します。そうでなければ編集・削除ログはメタデータのみとなり、Message Content intentは要求しません。intentが無効な場合、本文を取得できない編集は、既存の同一内容ガードにより抑制されたままです。
+- Server Members intentはオプトインです（`ENABLE_GUILD_MEMBERS_INTENT=true`）。それがなければ、メンバー参加・退出・ロールログは発火しません。
+- `LOG_ENABLED_TYPES` の許可リストと、`LOG_EXCLUDED_CHANNEL_IDS`/`LOG_EXCLUDED_USER_IDS` による抑制。
+- 送信したログメッセージは `LOG_RETENTION_DAYS`（既定30、0 = 永久保持）後に削除されます。スイープされるのは、この実装が送信して記録したメッセージだけです（毎時＋ready時）。
 
-Personal and channel session timing, SQLite persistence across
-restarts, estimated flags, startup reconciliation (`seedGuild`/
-`seedAll`, stale-session dropping, re-seed forgetting departed
-members), manual time correction (`parseManualTime` all formats,
-30-day/future rejection) — ported tests unchanged in assertions. The
-tracker now takes structural snapshots instead of discord.js types.
+## ボイスセッション
 
-## Data format
+個人・チャンネルのセッションタイミング、再起動をまたぐSQLite永続化、推定フラグ、起動時の照合（`seedGuild`/`seedAll`、古いセッションの削除、退出したメンバーを忘れる再シード）、手動の時刻補正（`parseManualTime` の全形式、30日・未来の拒否）— アサーション不変の移植テスト。追跡器はdiscord.jsの型ではなく構造的なスナップショットを受け取るようになりました。
 
-`logbot.db` opens unconverted: `log_channels`, `settings`,
-`voice_sessions`, `voice_channel_sessions` schemas, WAL mode,
-prepared-statement cache, nested transactions, idempotent close,
-startup backup + generations + integrity checks are preserved
-(ported store/backup tests). One additive table,
-`sent_log_messages`, supports retention enforcement. `DATA_DIR`
-still works (`LOGBOT_DATA_DIR` takes precedence).
+## データ形式
 
-## Automatic behavior
+`logbot.db` は変換なしで開きます。`log_channels`、`settings`、`voice_sessions`、`voice_channel_sessions` のスキーマ、WALモード、プリペアドステートメントキャッシュ、入れ子トランザクション、冪等なクローズ、起動時バックアップ＋世代＋整合性チェックは保持されます（移植したストア・バックアップテスト）。保持期間の強制を支える追加テーブル `sent_log_messages` が1件あります。`DATA_DIR` は動作し続けます（`LOGBOT_DATA_DIR` が優先）。
 
-- Presence cycle: same texts, parity phase, 200 ms lead (ported
-  tests). `/watching` stored text remains compatibility-only.
-- READY watchdog: 120 s / 30 s, exit for process-manager restart
-  (ported tests).
-- Exec log: same `[exec]` format (ported tests).
-- Graceful SIGINT/SIGTERM shutdown preserved (now also stops the
-  watchdog, presence timer, and retention sweeper).
+## 自動動作
 
-## Intentional differences
+- プレゼンスサイクル: 同じ文、パリティフェーズ、200 msの先行（移植テスト）。`/watching` の保存テキストは互換性のみのままです。
+- READYウォッチドッグ: 120秒 / 30秒、プロセスマネージャー再起動のため終了（移植テスト）。
+- 実行ログ: 同じ `[exec]` 形式（移植テスト）。
+- グレースフルなSIGINT/SIGTERMシャットダウンを保持（ウォッチドッグ、プレゼンスタイマー、保持期間スイーパーも停止するようになりました）。
 
-1. Layered structure (config/platform/domain/discord); `commands.ts`
-   and `events.ts` split by command/event group; only `src/discord/`
-   imports discord.js (boundary-checked).
-2. Privacy safe defaults above (content/members opt-in, allowlist,
-   exclusions, retention).
-3. `LOG_LEVEL` is now actually honored (previously documented but
-   unreferenced). Unknown watched env keys warn; invalid values fail
-   fast.
-4. `.env` loading via `--env-file-if-exists=.env` in npm scripts and
-   the pm2 template (previously only the pm2 ecosystem file parsed
-   `.env`; the bot and tools read `process.env` only). The ecosystem
-   template moved to `deploy/`.
-5. Engines remain Node >= 24 (required by `node:sqlite` without
-   flags), stricter than the generic >= 22 convention.
+## 意図的な差分
+
+1. レイヤー構造（config/platform/domain/discord）。`commands.ts` と `events.ts` をコマンド・イベントグループごとに分割し、`src/discord/` だけがdiscord.jsをインポートします（境界チェック済み）。
+2. 上記のプライバシー安全既定値（本文・メンバーはオプトイン、許可リスト、除外、保持期間）。
+3. `LOG_LEVEL` が実際に尊重されるようになりました（従来は文書化されていたが未参照）。未知の監視対象環境変数キーは警告し、不正な値はフェイルファストします。
+4. npmスクリプトとpm2テンプレートでの `--env-file-if-exists=.env` による `.env` 読み込み（従来はpm2エコシステムファイルだけが `.env` を解析し、Botとツールは `process.env` だけを読みました）。エコシステムテンプレートは `deploy/` へ移動しました。
+5. エンジンはNode >= 24のままです（フラグなしの `node:sqlite` に必要）。一般的な >= 22 の慣習より厳しい条件です。

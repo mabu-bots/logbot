@@ -186,8 +186,8 @@ Node.js 24 以上が必要です（`node:sqlite` を使うため）。
 - 設計: [DESIGN.md](DESIGN.md)
 - 変更履歴: [CHANGELOG.md](CHANGELOG.md)
 - パリティ確認: [docs/parity.md](docs/parity.md)
-- 貢献: [CONTRIBUTING.ja.md](CONTRIBUTING.ja.md)
-- セキュリティ: [SECURITY.ja.md](SECURITY.ja.md)
+- 貢献: [CONTRIBUTING.md](CONTRIBUTING.md)
+- セキュリティ: [SECURITY.md](SECURITY.md)
 
 ## ライセンス
 
